@@ -1,4 +1,5 @@
-> **Fork** [chizhikovnikita/orca-orchestra](https://github.com/chizhikovnikita/orca-orchestra), derived from [JonesZeng/orca-orchestra](https://github.com/JonesZeng/orca-orchestra). For a reviewed revision, follow the [installation and verification guide](docs/security/SECURE_INSTALLATION.md). Replace `<reviewed-40-hex-commit>` with the full approved SHA once published.
+> **Fork** [chizhikovnikita/orca-orchestra](https://github.com/chizhikovnikita/orca-orchestra), derived from [JonesZeng/orca-orchestra](https://github.com/JonesZeng/orca-orchestra). For a reviewed revision, follow the [installation and verification guide](docs/security/SECURE_INSTALLATION.md). Replace `<reviewed-40-hex-commit>` with the full approved SHA.
+> [安全审计和待验证的风险](docs/security/ORCA_PLUGINS_SECURITY_AUDIT.md) · [SBOM](docs/security/sbom/bom.cdx.json)
 
 # Orchestra for Orca
 

@@ -1,8 +1,19 @@
 # Orchestra — отчёт о безопасности
 
-13 декабря 2026 года. Репозиторий [chizhikovnikita/orca-orchestra](https://github.com/chizhikovnikita/orca-orchestra/tree/a97172382ee0c9eeee0d35de1a7ecf3f297827c0), версия 0.2.2. Проверен `main` на `a97172382ee0c9eeee0d35de1a7ecf3f297827c0`. До правок дерево было чистым. [Оригинал JonesZeng/orca-orchestra](https://github.com/JonesZeng/orca-orchestra/tree/a97172382ee0c9eeee0d35de1a7ecf3f297827c0) имел тот же SHA, расхождение истории 0/0. Локальные изменения хранятся на `audit/hardening`. Удалённая ветка не менялась.
+13 декабря 2026 года. Репозиторий [chizhikovnikita/orca-orchestra](https://github.com/chizhikovnikita/orca-orchestra/tree/a97172382ee0c9eeee0d35de1a7ecf3f297827c0), версия 0.2.2. Проверен `main` на `a97172382ee0c9eeee0d35de1a7ecf3f297827c0`. До правок дерево было чистым. [Оригинал JonesZeng/orca-orchestra](https://github.com/JonesZeng/orca-orchestra/tree/a97172382ee0c9eeee0d35de1a7ecf3f297827c0) имел тот же SHA, расхождение истории 0/0. Исправления находятся в ветке `audit/hardening`. Исходная ветка main сохранена.
 
 **Решение о допуске** — только проверка в изоляции. Исходные файлы после исправлений привязаны к [SHA256SUMS](SHA256SUMS). Для рабочего компьютера остаётся обязательной проверка поведения в [тестовом профиле](SECURE_INSTALLATION.md).
+
+## Проверенная ревизия
+
+Исправления и первоначальные отчёты зафиксированы в [`f2f96bc8f66f5b92e643d021e9afa75f720cd1a8`](https://github.com/chizhikovnikita/orca-orchestra/commit/f2f96bc8f66f5b92e643d021e9afa75f720cd1a8). В [сводном отчёте](ORCA_PLUGINS_SECURITY_AUDIT.md) приведены результаты всех шести форков. Для проверки конкретной ревизии используйте [инструкцию по установке](SECURE_INSTALLATION.md).
+
+Историю проверили Gitleaks с учётом разобранных совпадений. Копию восстановили из Git-bundle и проверили через `git fsck`. Контрольные суммы совпали для всех файлов поставки (71). Скрипт контроля отклонил все синтетические подмены (6 из 6). Значения ниже относятся к указанному коммиту. При изменении README меняется и список сумм.
+
+| Документ на проверенной ревизии | SHA-256 |
+|---|---|
+| [SHA256SUMS](https://github.com/chizhikovnikita/orca-orchestra/blob/f2f96bc8f66f5b92e643d021e9afa75f720cd1a8/docs/security/SHA256SUMS) | `836bd7c94f129f690ff8ad738529dfff1350d5b30a50967ba2de37b33d53733a` |
+| [CycloneDX](https://github.com/chizhikovnikita/orca-orchestra/blob/f2f96bc8f66f5b92e643d021e9afa75f720cd1a8/docs/security/sbom/bom.cdx.json) | `2967d8db79f20962c6aafde71174921fb93f6fd62c524bad2e0260c9075cf7ad` |
 
 ## Область и метод
 
