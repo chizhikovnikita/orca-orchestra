@@ -1,6 +1,6 @@
 # Orchestra — отчёт о безопасности
 
-13 декабря 2026 года. Репозиторий [chizhikovnikita/orca-orchestra](https://github.com/chizhikovnikita/orca-orchestra/tree/a97172382ee0c9eeee0d35de1a7ecf3f297827c0), версия 0.2.2. Проверен `main` на `a97172382ee0c9eeee0d35de1a7ecf3f297827c0`. До правок дерево было чистым. [Оригинал JonesZeng/orca-orchestra](https://github.com/JonesZeng/orca-orchestra/tree/a97172382ee0c9eeee0d35de1a7ecf3f297827c0) имел тот же SHA, расхождение истории 0/0. Исправления находятся в ветке `audit/hardening`. Исходная ветка main сохранена.
+13 декабря 2026 года. Репозиторий [chizhikovnikita/orca-orchestra](https://github.com/chizhikovnikita/orca-orchestra/tree/a97172382ee0c9eeee0d35de1a7ecf3f297827c0), версия 0.2.2. Проверен `main` на `a97172382ee0c9eeee0d35de1a7ecf3f297827c0`. До правок дерево было чистым. [Оригинал JonesZeng/orca-orchestra](https://github.com/JonesZeng/orca-orchestra/tree/a97172382ee0c9eeee0d35de1a7ecf3f297827c0) имел тот же SHA, расхождение истории 0/0. Исправления и отчёты включены в `main`. Временная ветка аудита удалена после слияния. Для получения проверенной ревизии с GitHub или из архива см. [инструкцию по установке](SECURE_INSTALLATION.md).
 
 **Решение о допуске** — только проверка в изоляции. Исходные файлы после исправлений привязаны к [SHA256SUMS](SHA256SUMS). Для рабочего компьютера остаётся обязательной проверка поведения в [тестовом профиле](SECURE_INSTALLATION.md).
 
