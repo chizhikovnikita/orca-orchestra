@@ -1,0 +1,34 @@
+# Orchestra — цепочка поставки
+
+Отдельный source/ws/package-lock.json фиксирует ws 8.23.0 с SRI. Сборка использует src/shared из Orca v1.4.245 (1c6ac8c3c4d2c3dec2cb5966d225ca2a0e0471d3), overlay, Node 24, pnpm 12.14. Удалённый клиент также включает tweetnacl 1.0.3 и zod 4.6.7. Панель описана по THIRD_PARTY_NOTICES.md. Группы Radix UI и Geist перечислены без приписывания неподтверждённых версий. Полный состав минифицированной панели не подтверждён.
+
+В автономном сравнении использован [снимок OSV npm](https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip) с SHA-256 `581eba009a2450be87fb6018e72a4c57f715e51fe7b32f48146502d8005b1fd0`. Сопоставление собственным обработчиком versions и диапазонов SEMVER/ECOSYSTEM по 234 352 записям, исключено 755 отозванных. Для локальных npm-lock проверено 114 уникальных пар во всём наборе. Возможны пропуски сложных диапазонов и новых публикаций.
+
+
+### Внешняя сборочная среда
+
+[GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr) затрагивает исходный ws 8.22.0. В комплекте удалённого клиента теперь 8.23.0. Старый pnpm-lock хоста не изменялся. [Дополнительный CycloneDX](sbom/build-inputs.cdx.json) содержит 1425 пар имя/версия хоста, включая не используемые данным плагином. Идентифицировано 47 совпадений, 42 различных предупреждения. Это верхняя оценка для разбора, не количество подтверждённых проблем установленного плагина. Полный состав бандла и достижимость при сборке нужно проверить отдельно.
+
+| Пакет хоста | Версия | Совпадения по диапазону OSV |
+|---|---|---|
+| @hono/node-server | 2.1.0 | [GHSA-jpvv-r467-5p4w](https://osv.dev/vulnerability/GHSA-jpvv-r467-5p4w), [GHSA-qv5m-9pm6-hqp3](https://osv.dev/vulnerability/GHSA-qv5m-9pm6-hqp3), [GHSA-rmxm-3fg6-px4f](https://osv.dev/vulnerability/GHSA-rmxm-3fg6-px4f) |
+| cross-spawn | 7.0.6 | [GHSA-ghv9-86vm-4v8m](https://osv.dev/vulnerability/GHSA-ghv9-86vm-4v8m), [GHSA-m6qr-m48x-3xhh](https://osv.dev/vulnerability/GHSA-m6qr-m48x-3xhh), [GHSA-w3gc-668g-rf8f](https://osv.dev/vulnerability/GHSA-w3gc-668g-rf8f) |
+| dompurify | 3.4.17 | [GHSA-hrxw-jjj6-2g2j](https://osv.dev/vulnerability/GHSA-hrxw-jjj6-2g2j), [GHSA-qm7q-q8h9-jg8q](https://osv.dev/vulnerability/GHSA-qm7q-q8h9-jg8q) |
+| glob | 13.0.6 | [GHSA-3g3m-2fjr-6pw4](https://osv.dev/vulnerability/GHSA-3g3m-2fjr-6pw4), [GHSA-c6wh-w8c3-cv3g](https://osv.dev/vulnerability/GHSA-c6wh-w8c3-cv3g), [GHSA-qxr8-q827-836c](https://osv.dev/vulnerability/GHSA-qxr8-q827-836c) |
+| glob | 7.2.3 | [GHSA-c6wh-w8c3-cv3g](https://osv.dev/vulnerability/GHSA-c6wh-w8c3-cv3g) |
+| hono | 4.13.11 | [GHSA-3gg2-335m-rxc6](https://osv.dev/vulnerability/GHSA-3gg2-335m-rxc6), [GHSA-46wx-v44x-9hh2](https://osv.dev/vulnerability/GHSA-46wx-v44x-9hh2), [GHSA-4h7h-rv7c-7m2v](https://osv.dev/vulnerability/GHSA-4h7h-rv7c-7m2v), [GHSA-4m76-xfj5-7975](https://osv.dev/vulnerability/GHSA-4m76-xfj5-7975), [GHSA-h7mg-cq63-vhpq](https://osv.dev/vulnerability/GHSA-h7mg-cq63-vhpq) |
+| minimatch | 10.2.5 | [GHSA-c859-jr93-m5j4](https://osv.dev/vulnerability/GHSA-c859-jr93-m5j4), [GHSA-g3hv-75wg-m249](https://osv.dev/vulnerability/GHSA-g3hv-75wg-m249) |
+| minimatch | 10.2.6 | [GHSA-c859-jr93-m5j4](https://osv.dev/vulnerability/GHSA-c859-jr93-m5j4), [GHSA-g3hv-75wg-m249](https://osv.dev/vulnerability/GHSA-g3hv-75wg-m249) |
+| minimatch | 9.0.9 | [GHSA-c859-jr93-m5j4](https://osv.dev/vulnerability/GHSA-c859-jr93-m5j4), [GHSA-g3hv-75wg-m249](https://osv.dev/vulnerability/GHSA-g3hv-75wg-m249) |
+| tar | 7.5.22 | [GHSA-25mm-r35j-6hgm](https://osv.dev/vulnerability/GHSA-25mm-r35j-6hgm), [GHSA-343g-5v7x-x325](https://osv.dev/vulnerability/GHSA-343g-5v7x-x325), [GHSA-3wwj-8j6r-q339](https://osv.dev/vulnerability/GHSA-3wwj-8j6r-q339), [GHSA-4pf9-5fpx-xmr6](https://osv.dev/vulnerability/GHSA-4pf9-5fpx-xmr6), [GHSA-5qxq-cgm8-6j7r](https://osv.dev/vulnerability/GHSA-5qxq-cgm8-6j7r), [GHSA-6wwr-g865-f46r](https://osv.dev/vulnerability/GHSA-6wwr-g865-f46r), [GHSA-72fp-85cc-g945](https://osv.dev/vulnerability/GHSA-72fp-85cc-g945), [GHSA-7c32-79xj-j3jp](https://osv.dev/vulnerability/GHSA-7c32-79xj-j3jp), [GHSA-9239-v992-p74f](https://osv.dev/vulnerability/GHSA-9239-v992-p74f), [GHSA-98v3-7xjr-fg83](https://osv.dev/vulnerability/GHSA-98v3-7xjr-fg83), [GHSA-9hmx-4f52-v64x](https://osv.dev/vulnerability/GHSA-9hmx-4f52-v64x), [GHSA-ffhw-4r4q-5cwv](https://osv.dev/vulnerability/GHSA-ffhw-4r4q-5cwv), [GHSA-gvrf-jx37-rjv5](https://osv.dev/vulnerability/GHSA-gvrf-jx37-rjv5), [GHSA-hqgx-p3r3-2cfg](https://osv.dev/vulnerability/GHSA-hqgx-p3r3-2cfg), [GHSA-jmj2-9c5q-vw73](https://osv.dev/vulnerability/GHSA-jmj2-9c5q-vw73), [GHSA-mhqm-9wj8-w7r4](https://osv.dev/vulnerability/GHSA-mhqm-9wj8-w7r4), [GHSA-mpg7-vg3p-wc3m](https://osv.dev/vulnerability/GHSA-mpg7-vg3p-wc3m), [GHSA-p96f-8xj2-g85p](https://osv.dev/vulnerability/GHSA-p96f-8xj2-g85p), [GHSA-ph3c-p786-j4rp](https://osv.dev/vulnerability/GHSA-ph3c-p786-j4rp), [GHSA-qv2w-fc3h-pm27](https://osv.dev/vulnerability/GHSA-qv2w-fc3h-pm27), [GHSA-rgjp-p5j7-w36x](https://osv.dev/vulnerability/GHSA-rgjp-p5j7-w36x), [GHSA-wpwg-r92p-fjjh](https://osv.dev/vulnerability/GHSA-wpwg-r92p-fjjh), [GHSA-xm6h-2993-3ch9](https://osv.dev/vulnerability/GHSA-xm6h-2993-3ch9) |
+| ws | 8.22.0 | [GHSA-37g9-w4hg-h9qr](https://osv.dev/vulnerability/GHSA-37g9-w4hg-h9qr) |
+
+Для использованных архивов esbuild-wasm и библиотек сверялись SHA-512 и доступные подписи npm. Для tweetnacl и исходного ws в сравнительной сборке Orchestra опорой был зафиксированный pnpm-lock. Это не проверка подписей всех транзитивных пакетов.
+
+## SBOM и контроль
+
+[Состав CycloneDX 1.5](sbom/bom.cdx.json) включает приложение, локальные записи npm при наличии и известные встроенные компоненты. При отсутствии записей components описана только сама поставка. Отдельно устанавливаемые инструменты, CLI и хост не считаются встроенными npm-пакетами. Валидация выполнена по структуре и ссылкам, внешняя проверка схемы CycloneDX не запускалась.
+
+В рассмотренных локальных lock-файлах нет необходимости в Git-зависимостях по веткам. При наличии npm-графа проверяются соответствие прямых версий, стандартный реестр, SHA-512, изменения скриптов установки. Ручная сверка назначения прямых пакетов не дала достаточных оснований объявить пакет подменой или удалять транзитивные модули. Совпадение имени и хеша с lock само по себе не подтверждает благонадёжность издателя.
+
+`.github/workflows/security.yml` закрепляет checkout по SHA, ограничивает права чтением и проверяет Gitleaks 8.30.1 по SHA-256 перед применением. Для репозиториев с lock предусмотрен npm audit на CI, отправляющий сведения о публичных зависимостях в npm. Локально npm audit не запускался. Перед публикацией повторить сверку на свежей базе, рассмотреть изменение каждого пакета и lock отдельно, не применять автоматические исправления вслепую. [Регламент](SECURE_MAINTENANCE.md).

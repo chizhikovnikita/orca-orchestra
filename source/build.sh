@@ -35,10 +35,22 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-# shellcheck source=UPSTREAM
-. "$HERE/UPSTREAM"
-: "${repository:?UPSTREAM has no repository}" "${tag:?UPSTREAM has no tag}"
-: "${commit:?UPSTREAM has no commit}"
+# UPSTREAM содержит данные сборки. Не передаём его командному интерпретатору.
+repository='' tag='' commit=''
+while IFS='=' read -r field value || [ -n "$field" ]; do
+  case "$field" in
+    ''|'#'*) continue ;;
+    repository) [ -z "$repository" ] && repository="$value" || exit 2 ;;
+    tag) [ -z "$tag" ] && tag="$value" || exit 2 ;;
+    commit) [ -z "$commit" ] && commit="$value" || exit 2 ;;
+    *) echo "Unexpected UPSTREAM field" >&2; exit 2 ;;
+  esac
+done < "$HERE/UPSTREAM"
+if [[ "$repository" != https://github.com/stablyai/orca.git ||
+      ! "$commit" =~ ^[0-9a-f]{40}$ || ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "Invalid UPSTREAM pin" >&2
+  exit 2
+fi
 # ORCA_UPSTREAM_URL clones from a mirror; the commit check still pins the bytes.
 REPOSITORY="${ORCA_UPSTREAM_URL:-$repository}"
 
@@ -71,11 +83,11 @@ echo "cloning $REPOSITORY at $tag ($commit)"
 git init -q "$CLONE"
 git -C "$CLONE" remote add origin "$REPOSITORY"
 git -C "$CLONE" fetch -q --depth 1 origin "refs/tags/$tag"
-git -C "$CLONE" checkout -q --detach FETCH_HEAD
-if [ "$(git -C "$CLONE" rev-parse HEAD)" != "$commit" ]; then
+if [ "$(git -C "$CLONE" rev-parse 'FETCH_HEAD^{commit}')" != "$commit" ]; then
   echo "upstream $tag is not $commit; refusing to build a different commit" >&2
   exit 1
 fi
+git -C "$CLONE" -c core.hooksPath=/dev/null checkout -q --detach "$commit"
 
 # The plugin sources, the build tooling and the zh strings the panel renders.
 cp -R "$HERE/overlay/." "$CLONE/"
@@ -97,6 +109,11 @@ cp -R "$HERE" "$TEMPLATE/source"
 cd "$CLONE"
 ELECTRON_SKIP_BINARY_DOWNLOAD=1 PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
   pnpm install --frozen-lockfile --ignore-scripts
+# Старая сборочная среда Orca закрепляет ws 8.22.0. Для распространяемого
+# клиента используем отдельный lock-файл, не меняя общий каталог pnpm.
+mkdir "$CLONE/.orchestra-ws"
+cp "$HERE/ws/package.json" "$HERE/ws/package-lock.json" "$CLONE/.orchestra-ws/"
+npm ci --prefix "$CLONE/.orchestra-ws" --ignore-scripts --no-audit --no-fund
 node config/scripts/orchestra-plugin/build.mjs --out "$CLONE/out/plugins/orchestra"
 
 echo

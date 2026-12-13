@@ -1,8 +1,10 @@
+> **Fork** [chizhikovnikita/orca-orchestra](https://github.com/chizhikovnikita/orca-orchestra), derived from [JonesZeng/orca-orchestra](https://github.com/JonesZeng/orca-orchestra). For a reviewed revision, follow the [installation and verification guide](docs/security/SECURE_INSTALLATION.md). Replace `<reviewed-40-hex-commit>` with the full approved SHA once published.
+
 # Orchestra for Orca
 
 **See and steer every Orca orchestration run — from one quiet panel.**
 
-[![Version](https://img.shields.io/badge/version-0.2.2-59636e?style=flat-square)](https://github.com/JonesZeng/orca-orchestra/releases)
+[![Version](https://img.shields.io/badge/version-0.2.2-59636e?style=flat-square)](https://github.com/chizhikovnikita/orca-orchestra)
 [![License](https://img.shields.io/badge/license-MIT-59636e?style=flat-square)](LICENSE)
 [![Orca](https://img.shields.io/badge/Orca-%E2%89%A5%201.4.246-59636e?style=flat-square)](https://github.com/stablyai/orca)
 
@@ -19,12 +21,10 @@ receipt.
 
 1. Open **Settings → Plugins** and turn plugins on if they are off.
 2. Choose **Add plugin → From a Git URL…** and enter
-   `https://github.com/JonesZeng/orca-orchestra.git#v0.2.2`.
+   `https://github.com/chizhikovnikita/orca-orchestra.git#<reviewed-40-hex-commit>`.
 3. Review the **trusted-worker** access, approve it, then open **Orchestra** in the right sidebar.
 
-Orca names this install `joneszeng.orchestra`. To install offline, download
-`orchestra-0.2.2.zip` from the releases page, verify its `.sha256`, extract it, and use
-**Add plugin → From a folder…** on the folder that directly contains `orca-plugin.json`.
+Check that Orca identifies this copy as `chizhikovnikita.orchestra`. For offline installation, use a verified local copy of this fork.
 
 ## What you get
 

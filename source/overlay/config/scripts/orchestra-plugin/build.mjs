@@ -149,9 +149,32 @@ async function bundlePanel() {
  * CJS because `ws` is CommonJS and the store's Windows security module uses `createRequire(__filename)`.
  */
 async function bundleRemoteClient() {
+  const wsRoot = path.join(ROOT, '.orchestra-ws/node_modules/ws')
+  if (JSON.parse(readFileSync(path.join(wsRoot, 'package.json'), 'utf8')).version !== '8.23.0') {
+    throw new Error('Expected the locked Orchestra ws package')
+  }
+  const loaded = new Set()
   await esbuild({
     absWorkingDir: ROOT,
     entryPoints: [REMOTE_ENTRY],
+    plugins: [{
+      name: 'orchestra-ws',
+      setup(build) {
+        build.onLoad({ filter: /[\\/]node_modules[\\/]ws[\\/]/ }, ({ path: file }) => {
+          const rel = path.relative(path.join(ROOT, 'node_modules/ws'), file).replaceAll('\\', '/')
+          if (!/^(?:wrapper\.mjs|lib\/[a-z-]+\.js)$/.test(rel)) throw new Error('Unexpected ws import')
+          let contents = readFileSync(path.join(wsRoot, rel), 'utf8')
+          // Сохраняем исправление Orca для пустых кадров Electron на ARM64.
+          if (rel === 'lib/sender.js') {
+            const condition = 'if (list.length === 2) {'
+            if (contents.split(condition).length !== 2) throw new Error('Check the Orca sender patch')
+            contents = contents.replace(condition, 'if (list.length === 2 && list[1].length !== 0) {')
+          }
+          loaded.add(rel)
+          return { contents, loader: 'js' }
+        })
+      }
+    }],
     bundle: true,
     preserveSymlinks: true,
     platform: 'node',
@@ -162,6 +185,9 @@ async function bundleRemoteClient() {
     logLevel: 'warning',
     outfile: REMOTE_OUT
   })
+  if (!['wrapper.mjs', 'lib/websocket.js', 'lib/sender.js'].every((name) => loaded.has(name))) {
+    throw new Error('Refusing to ship a remote client without the pinned ws override')
+  }
   if (!existsSync(REMOTE_OUT)) {
     throw new Error(`remote client bundle was not written: ${REMOTE_OUT}`)
   }

@@ -50420,9 +50420,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 	var EnvironmentTargetSchema = object({
 		kind: literal("environment"),
 		id: string().min(1).max(128),
-		name: string().min(1).max(200),
-		lastUsedAt: number().finite().nullable().optional(),
-		requiresTunnel: boolean().optional()
+		name: string().min(1).max(200)
 	});
 	var TargetsAnswerSchema = object({
 		targets: array(unknown()).max(100),
@@ -50441,9 +50439,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			targets.push({
 				kind: "environment",
 				id: environment.data.id,
-				name: environment.data.name,
-				lastUsedAt: environment.data.lastUsedAt ?? null,
-				requiresTunnel: environment.data.requiresTunnel === true
+				name: environment.data.name
 			});
 		}
 		return {
@@ -50544,7 +50540,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		const [targets, setTargets] = (0, import_react.useState)([LOCAL_ORCHESTRA_TARGET]);
 		const [selectedKey, setSelectedKey] = (0, import_react.useState)("local");
 		const [warning, setWarning] = (0, import_react.useState)(null);
+		const [targetsRequested, setTargetsRequested] = (0, import_react.useState)(0);
 		(0, import_react.useEffect)(() => {
+			if (!targetsRequested) return;
 			let alive = true;
 			(async () => {
 				let output;
@@ -50565,7 +50563,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			return () => {
 				alive = false;
 			};
-		}, [frame]);
+		}, [frame, targetsRequested]);
 		const target = (0, import_react.useMemo)(() => targets.find((entry) => orchestraTargetKey(entry) === selectedKey) ?? LOCAL_ORCHESTRA_TARGET, [selectedKey, targets]);
 		const targetKey = orchestraTargetKey(target);
 		const call = (0, import_react.useMemo)(() => createOrchestraRuntimeCall(createOrchestraPluginRuntimeClient(frame, target)), [frame, target]);
@@ -50583,7 +50581,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 							children: hostLabel
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Select, {
-							value: selectedKey,
+							value: targetKey,
+							onOpenChange: (open) => {
+								if (open) setTargetsRequested((count) => count + 1);
+							},
 							onValueChange: setSelectedKey,
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SelectTrigger, {
 								id: "orchestra-target",

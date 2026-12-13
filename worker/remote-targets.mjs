@@ -16,6 +16,21 @@ const MAX_TARGETS = 100
 const MAX_NAME_LENGTH = 200
 // Paired CLI callers send the same capability; the server uses it for agent.launch behavior.
 const CLIENT_CAPABILITIES = ['agent.launch.v2']
+// Ошибки транспорта могут содержать адрес сервера и данные из ответа рукопожатия.
+const TRANSPORT_ERRORS = new Map([
+  ['remote_runtime_unavailable', ['unavailable', 'Orca could not reach this saved server.']],
+  ['runtime_unavailable', ['unavailable', 'Orca could not reach this saved server.']],
+  ['runtime_timeout', ['timeout', 'This saved server did not answer in time.']],
+  ['timeout', ['timeout', 'This saved server did not answer in time.']],
+  [
+    'unauthorized',
+    ['unauthorized', 'This saved server rejected its pairing. Pair it again in Orca.']
+  ],
+  [
+    'invalid_argument',
+    ['invalid_params', 'Orca could not prepare the request for this saved server.']
+  ]
+])
 
 let bundle = null
 
@@ -64,9 +79,7 @@ function publicTarget(environment) {
   return {
     kind: 'environment',
     id: environment.id,
-    name: environment.name.slice(0, MAX_NAME_LENGTH),
-    lastUsedAt: Number.isFinite(environment.lastUsedAt) ? environment.lastUsedAt : null,
-    requiresTunnel: requiresTunnel(environment)
+    name: environment.name.slice(0, MAX_NAME_LENGTH)
   }
 }
 
@@ -183,21 +196,18 @@ export function createRemoteTargets({ load = loadBundle } = {}) {
         CLIENT_CAPABILITIES
       )
     } catch (error) {
-      const source = typeof error?.code === 'string' ? error.code : ''
-      const code =
-        source === 'remote_runtime_unavailable' || source === 'runtime_unavailable'
-          ? 'unavailable'
-          : source === 'runtime_timeout' || source === 'timeout'
-            ? 'timeout'
-            : source === 'unauthorized'
-              ? 'unauthorized'
-              : source === 'invalid_argument'
-                ? 'invalid_params'
-                : 'action_failed'
-      let message = error instanceof Error ? error.message : String(error)
+      if (signal?.aborted) {
+        throw remoteError('cancelled', 'The panel stopped waiting for Orca.')
+      }
+      const [code, message] = TRANSPORT_ERRORS.get(error?.code) ?? [
+        'action_failed',
+        'Orca could not complete the request to this saved server.'
+      ]
       if (tunnel && (code === 'unavailable' || code === 'timeout')) {
-        message =
+        throw remoteError(
+          code,
           'Orca could not reach this saved server. Open it in Orca first so its tunnel is running, then retry.'
+        )
       }
       throw remoteError(code, message)
     }

@@ -1,0 +1,8 @@
+{
+  "name": "orchestra-transport-build",
+  "version": "1.0.0",
+  "dependencies": {
+    "ws": "8.23.0"
+  },
+  "private": true
+}

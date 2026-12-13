@@ -7,8 +7,6 @@ export type OrchestraTarget =
       kind: 'environment'
       id: string
       name: string
-      lastUsedAt: number | null
-      requiresTunnel: boolean
     }
 
 export type OrchestraTargetsAnswer = {
@@ -21,9 +19,7 @@ export const LOCAL_ORCHESTRA_TARGET: OrchestraTarget = { kind: 'local', id: 'loc
 const EnvironmentTargetSchema = z.object({
   kind: z.literal('environment'),
   id: z.string().min(1).max(128),
-  name: z.string().min(1).max(200),
-  lastUsedAt: z.number().finite().nullable().optional(),
-  requiresTunnel: z.boolean().optional()
+  name: z.string().min(1).max(200)
 })
 const TargetsAnswerSchema = z.object({
   targets: z.array(z.unknown()).max(100),
@@ -47,9 +43,7 @@ export function parseOrchestraTargets(value: unknown): OrchestraTargetsAnswer {
     targets.push({
       kind: 'environment',
       id: environment.data.id,
-      name: environment.data.name,
-      lastUsedAt: environment.data.lastUsedAt ?? null,
-      requiresTunnel: environment.data.requiresTunnel === true
+      name: environment.data.name
     })
   }
   return {

@@ -68,6 +68,21 @@ export function platformUserDataPath({ env, platform, home }) {
   return path.join(env.XDG_CONFIG_HOME || path.join(home, '.config'), 'orca')
 }
 
+function isLocalEndpoint(endpoint, platform) {
+  if (typeof endpoint !== 'string' || endpoint.length === 0) {
+    return false
+  }
+  // Windows допускает UNC-имена удалённых каналов. Для локального IPC разрешены только . и ?.
+  if (platform === 'win32') {
+    return /^\\\\[.?]\\pipe\\[^\\/\0]+$/i.test(endpoint)
+  }
+  return (
+    (posix.isAbsolute(endpoint) || (platform === 'linux' && endpoint.startsWith('\0'))) &&
+    !endpoint.slice(1).includes('\0') &&
+    endpoint.length > 1
+  )
+}
+
 export function parseRuntimeMetadata(raw, platform) {
   let value
   try {
@@ -78,8 +93,7 @@ export function parseRuntimeMetadata(raw, platform) {
   const kind = platform === 'win32' ? 'named-pipe' : 'unix'
   const transport = Array.isArray(value?.transports)
     ? value.transports.find(
-        (entry) =>
-          entry?.kind === kind && typeof entry.endpoint === 'string' && entry.endpoint.length > 0
+        (entry) => entry?.kind === kind && isLocalEndpoint(entry.endpoint, platform)
       )
     : undefined
   if (

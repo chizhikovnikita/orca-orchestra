@@ -51,8 +51,13 @@ export function OrchestraPluginFrame({ frame }: { frame: OrcaPanelFrame }): Reac
   const [targets, setTargets] = useState<OrchestraTarget[]>([LOCAL_ORCHESTRA_TARGET])
   const [selectedKey, setSelectedKey] = useState('local')
   const [warning, setWarning] = useState<string | null>(null)
+  const [targetsRequested, setTargetsRequested] = useState(0)
 
   useEffect(() => {
+    // Читаем список сохранённых серверов только после открытия меню Host.
+    if (!targetsRequested) {
+      return
+    }
     let alive = true
     void (async () => {
       let output: unknown
@@ -72,7 +77,6 @@ export function OrchestraPluginFrame({ frame }: { frame: OrcaPanelFrame }): Reac
       const parsed = parseOrchestraTargets(output)
       setTargets(parsed.targets)
       setWarning(parsed.warning ? targetsWarningMessage(parsed.warning) : null)
-      // A server removed in Orca while the panel was open falls back to this Orca.
       setSelectedKey((current) =>
         parsed.targets.some((entry) => orchestraTargetKey(entry) === current) ? current : 'local'
       )
@@ -80,7 +84,7 @@ export function OrchestraPluginFrame({ frame }: { frame: OrcaPanelFrame }): Reac
     return () => {
       alive = false
     }
-  }, [frame])
+  }, [frame, targetsRequested])
 
   const target = useMemo(
     () =>
@@ -107,7 +111,15 @@ export function OrchestraPluginFrame({ frame }: { frame: OrcaPanelFrame }): Reac
           <label htmlFor="orchestra-target" className="font-medium text-foreground">
             {hostLabel}
           </label>
-          <Select value={selectedKey} onValueChange={setSelectedKey}>
+          <Select
+            value={targetKey}
+            onOpenChange={(open) => {
+              if (open) {
+                setTargetsRequested((count) => count + 1)
+              }
+            }}
+            onValueChange={setSelectedKey}
+          >
             <SelectTrigger id="orchestra-target" className="h-7 w-56" aria-label={hostLabel}>
               <SelectValue>{selectedName}</SelectValue>
             </SelectTrigger>
