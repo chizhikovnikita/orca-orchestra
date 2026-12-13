@@ -23,7 +23,7 @@ From the published repository, rebuild the shipped bundles from the pinned Orca 
 ```
 
 The script clones the commit pinned in `source/UPSTREAM`, applies `source/overlay/`, installs the
-frozen lockfile and builds; see [`source/README.md`](../source/README.md). Consumers need none of
+frozen lockfile and builds; see `source/README.md`. Consumers need none of
 that.
 
 Inside a prepared Orca checkout that contains the Orchestra panel entry point and has its
@@ -92,7 +92,7 @@ input is upstream Orca at that commit; third-party code comes from its frozen lo
 The script clones the pinned commit, copies `overlay/` on top, copies this repository's package
 files into `examples/plugins/orchestra`, installs from the frozen lockfile, builds, prints the
 sha256 of both bundles and exits non-zero unless they match the shipped bytes. It needs only git,
-Node 24 and pnpm 12.14; see [`source/README.md`](../source/README.md).
+Node 24 and pnpm 12.14; see `source/README.md`.
 
 The bundles are deterministic: Vite/Rollup and esbuild emit in input order with no timestamps or
 absolute paths, and minification is off. The zip is deterministic too (sorted entries, fixed

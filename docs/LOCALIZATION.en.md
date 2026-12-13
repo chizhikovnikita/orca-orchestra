@@ -2,7 +2,7 @@
 
 [Русский](LOCALIZATION.md)
 
-The panel uses i18next from its pinned Orca build input. English copy lives in source translate calls and the bundled upstream English resources. The [build directory](../source/overlay/config/scripts/orchestra-plugin/) contains the Russian and Simplified Chinese catalogs. The build embeds these catalogs in panel.html. Locale loading takes place offline.
+The panel uses i18next from its pinned Orca build input. English copy lives in source translate calls and the bundled upstream English resources. The `source/overlay/config/scripts/orchestra-plugin/` contains the Russian and Simplified Chinese catalogs. The build embeds these catalogs in panel.html. Locale loading takes place offline.
 
 The header selector applies the language to the current panel and saves `orchestra.interfaceLanguage` in the frame's private localStorage. Missing or unknown preferences select Russian. A missing message falls back to English. In a browser frame with an opaque origin, the selection lasts until the frame closes. Orca displays the static manifest fields.
 

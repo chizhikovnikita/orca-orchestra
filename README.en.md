@@ -77,7 +77,7 @@ Tunnel-backed servers work while Orca keeps their tunnel open.
 
 The repository root is the release folder. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the
 build, the package contents, reproducibility, publishing and the release checklist.
-[`source/`](source/README.md) rebuilds both bundles, byte for byte, from the pinned Orca commit.
+The repository checkout includes the build instructions in `source/README.md` for both bundles, byte for byte, from the pinned Orca commit.
 
 ## License
 
