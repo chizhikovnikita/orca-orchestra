@@ -36,4 +36,4 @@ jobs:
         working-directory: source/ws
         run: npm audit --package-lock-only --ignore-scripts --audit-level=moderate --registry=https://registry.npmjs.org
       - run: bash -n source/build.sh
-      - run: node --test test/privacy.test.mjs
+      - run: node --test test/*.test.mjs
