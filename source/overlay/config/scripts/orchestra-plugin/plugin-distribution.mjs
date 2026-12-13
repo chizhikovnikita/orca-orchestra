@@ -93,6 +93,7 @@ export const PACKAGE_FILES = [
   'docs/DEVELOPMENT.md',
   'docs/SECURITY.md',
   'README.md',
+  'README.en.md',
   'README.zh-CN.md',
   'LICENSE',
   'THIRD_PARTY_NOTICES.md'

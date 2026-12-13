@@ -50,12 +50,12 @@ const LOCALE_URL_STUB = '\0orchestra-plugin-locale-url'
 const { values } = parseArgs({ options: { out: { type: 'string' } } })
 const OUT = path.resolve(values.out ?? path.join(ROOT, 'out/plugins/orchestra'))
 
-/** The zh strings the bundled components render; other languages read the inline English. */
-function zhCatalog() {
+/** Подключаем только каталоги, которые входят в автономную панель. */
+function panelCatalog(language) {
   // Plugin-owned copy: the panel bundles only these strings, and the source/ overlay can carry
   // them without publishing unrelated work-in-progress translations from the host catalog.
   return JSON.parse(
-    readFileSync(path.join(ROOT, 'config/scripts/orchestra-plugin/orchestra-zh.json'), 'utf8')
+    readFileSync(path.join(ROOT, `config/scripts/orchestra-plugin/orchestra-${language}.json`), 'utf8')
   )
 }
 
@@ -106,7 +106,8 @@ async function bundlePanel() {
     plugins: [scopePanelTailwindSources, stubLocaleUrls, react(), tailwindcss()],
     define: {
       'process.env.NODE_ENV': JSON.stringify('production'),
-      __ORCHESTRA_PLUGIN_ZH__: JSON.stringify(zhCatalog()),
+      __ORCHESTRA_PLUGIN_ZH__: JSON.stringify(panelCatalog('zh')),
+      __ORCHESTRA_PLUGIN_RU__: JSON.stringify(panelCatalog('ru')),
       ORCA_FEATURE_WALL_ENABLED: 'true',
       ORCA_BUILD_COMMIT: JSON.stringify('orchestra-plugin')
     },
@@ -218,6 +219,7 @@ function copyTemplate(staging) {
   for (const file of [
     'orca-plugin.json',
     'README.md',
+    'README.en.md',
     'README.zh-CN.md',
     'LICENSE',
     'THIRD_PARTY_NOTICES.md'

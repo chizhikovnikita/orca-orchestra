@@ -29771,331 +29771,707 @@ html.native-shell, html.native-shell body, html.native-shell #root, html.native-
 		for (const token of ORCA_FRAME_TOKENS) if (styles.getPropertyValue(`--orca-${token}`).trim()) root.style.setProperty(`--${token}`, `var(--orca-${token})`);
 		else root.style.removeProperty(`--${token}`);
 	}
-	/** Orchestra ships English and Simplified Chinese; Traditional Chinese reads the English source. */
-	function orchestraPluginLanguage(locale) {
-		return /^zh(?!-(hant|tw|hk|mo)\b)/i.test(locale) ? "zh" : "en";
+	const LANGUAGE_KEY = 'orchestra.interfaceLanguage'
+
+	function isOrchestraLanguage(value) {
+	  return value === 'ru' || value === 'en' || value === 'zh'
 	}
-	async function followOrcaLocale(locale) {
-		const language = orchestraPluginLanguage(locale);
-		if (language === "zh" && !i18n.hasResourceBundle("zh", "translation")) i18n.addResourceBundle("zh", "translation", {
-			"orchestra": {
-				"mutation": {
-					"notSent": "未发送操作：{{reason}}",
-					"confirmed": "{{action}}：运行时已返回成功。",
-					"preflightUnavailable": "未发送操作：无法重新核验当前状态，刷新后重试。",
-					"unconfirmed": "请求未得到确认。",
-					"failed": "请求失败或结果未确认，未自动重试。",
-					"recovery": "操作可能已经生效。先查询回执并检查任务、决策或收件人，再决定是否发起新操作。",
-					"inspect": "刷新并检查状态",
-					"unlock": "我已检查，解除写入锁定"
-				},
-				"title": "Orchestra",
-				"subtitle": "编排 · 干预 · 观测",
-				"read": {
-					"failed": "数据读取失败，已暂停写操作。",
-					"preserved": "保留上次成功快照；连接失败不代表 Worker 已退出。",
-					"updatedAt": "最近读取 {{time}}",
-					"waiting": "等待运行时数据",
-					"unavailable": "读取不可用"
-				},
-				"refresh": "刷新",
-				"runs": { "limit": "运行列表达到显示上限，仅显示最近加载的 500 个 Run。" },
-				"connection": {
-					"changed": "配对服务器已改变。请重新打开 Orchestra 后再操作。",
-					"confirmation": "使用当前配对服务器 · 操作前需确认"
-				},
-				"back": "返回 Orca",
-				"open": "Orchestra · 编排与观测",
-				"data": {
-					"invalidList": "字符串列表格式无效。",
-					"crossRun": "服务器返回了其他 Run 的数据。",
-					"partialHosts": "部分执行主机暂时无法观测。",
-					"missingOutput": "服务器没有返回所声明来源的 Worker 输出。",
-					"taskLimit": "显示 {{total}} 个任务中的 {{shown}} 个。",
-					"gateLimit": "显示 {{total}} 个决策门中的 {{shown}} 个。",
-					"crossRunWorkers": "服务器返回了其他 Run 的 Worker。",
-					"incompatible": "运行时响应格式异常，请检查客户端与服务器版本是否兼容。",
-					"readFailed": "无法读取编排状态。",
-					"workerLimit": "已达到 {{limit}} 个 Worker 的显示上限。"
-				},
-				"runView": {
-					"emptyDescription": "选择一个 Run，查看任务依赖、Worker 输出和待决策事项。新增任务、分派或发送干预，都由你确认后执行。",
-					"objective": "运行目标",
-					"intervene": "发送干预",
-					"legacyReadOnly": "此 Run 为旧版只读记录。请由实际协调者使用 Orca 的迁移流程处理；这里不提供接管操作。",
-					"observationMode": "当前为观察模式。在左侧指定协调者后，才能预览编排与干预操作。",
-					"tasksTab": "任务依赖",
-					"workersTab": "Worker 与输出",
-					"emptyTitle": "把协作过程放在同一张桌面上",
-					"overview": "运行概览",
-					"totalTasks": "任务总数",
-					"completedTasks": "已完成",
-					"runningTasks": "执行中",
-					"pendingDecisions": "待决策",
-					"loadingSnapshot": "正在读取任务、Worker 与决策…",
-					"missingSnapshot": "尚未取得此 Run 的快照，请刷新。",
-					"decisionsTab": "决策"
-				},
-				"tasks": {
-					"add": "添加任务",
-					"columnWaiting": "等待依赖",
-					"columnReady": "可分派",
-					"columnRunning": "执行中",
-					"columnFinished": "已结束",
-					"statusPending": "等待中",
-					"statusBlocked": "阻塞",
-					"statusReady": "就绪",
-					"statusDispatched": "已分派",
-					"statusCompleted": "完成",
-					"statusFailed": "失败",
-					"emptyTitle": "为这个 Run 添加第一个任务",
-					"emptyDescription": "把目标拆成任务，通过依赖关系控制执行顺序。创建任务不会启动 Agent。",
-					"specification": "任务说明",
-					"dependencies": "前置依赖",
-					"result": "执行结果",
-					"dispatch": "分派给 Agent",
-					"emptyColumn": "暂无任务"
-				},
-				"runSidebar": {
-					"list": "Run 列表",
-					"select": "选择 Run",
-					"coordinatorPlaceholder": "term_… 或会话地址",
-					"heading": "运行目标 / Runs",
-					"legacy": "旧版 Run · 只读",
-					"loadMore": "加载更多 Run",
-					"coordinator": "操作身份 · 协调者句柄",
-					"identityHint": "明确指定拥有此 Run 的协调者。运行时仍会校验权限；此界面不会接管旧 Run。",
-					"useCoordinator": "使用此 Run 的协调者",
-					"create": "新建 Run",
-					"safety": "浏览不会分派任务；所有写操作都需要预览和确认。",
-					"loading": "正在读取 Runs…",
-					"empty": "还没有 Run。填写协调者句柄后，新建一个运行目标。"
-				},
-				"decisions": {
-					"title": "人工决策",
-					"description": "决策门暂停后续执行，等待明确的处理意见。",
-					"empty": "当前没有待处理的决策。",
-					"resolve": "填写处理意见"
-				},
-				"actions": {
-					"runTitle": "新建编排",
-					"runDescription": "创建 Run 并绑定指定协调者；不会自动启动工作代理。",
-					"objective": "目标",
-					"taskTitle": "插入任务",
-					"taskDescription": "添加到当前编排；任务满足依赖后可手动派发。",
-					"taskName": "任务名称",
-					"taskSpec": "任务说明",
-					"dependencies": "前置任务 ID",
-					"dependenciesHint": "多个 ID 用英文逗号或换行分隔；留空表示无依赖。",
-					"messageTitle": "发送干预消息",
-					"messageDescription": "向指定代理发送高优先级消息。发送不代表代理已读取或执行。",
-					"recipient": "接收者",
-					"recipientHint": "使用精确终端句柄、Orca 会话地址或 Dispatch 地址；不支持 @ 群发。",
-					"subject": "主题",
-					"messageBody": "干预内容",
-					"dispatchTitle": "派发任务",
-					"dispatchDescription": "将“{{taskTitle}}”注入目标代理，可能立即触发执行。",
-					"targetAgent": "目标代理",
-					"targetAgentHint": "精确终端句柄或 Orca 会话地址；不能是当前协调者。",
-					"gateTitle": "回应决策门",
-					"gateDescription": "{{question}}\n提交会记录处理意见，并将关联任务重新标为“就绪”。填写“拒绝”或“等待”也不会继续阻塞任务；如需保持阻塞，请取消。",
-					"resolution": "决策内容",
-					"coordinatorRequired": "先指定本次操作的协调者句柄。",
-					"runRequired": "先选择要操作的编排。",
-					"fieldRequired": "填写{{field}}。",
-					"singleRecipientRequired": "输入单个精确接收者地址，不支持群发。",
-					"selfDispatchRefused": "不能将任务派发给当前协调者。",
-					"invalidDependencies": "依赖项应为任务 ID，用英文逗号或换行分隔。",
-					"missingTaskId": "任务 ID 缺失，刷新后重试。",
-					"missingGateId": "决策门 ID 缺失，刷新后重试。",
-					"coordinator": "协调者",
-					"unspecified": "尚未指定",
-					"currentRun": "当前 Run",
-					"unselected": "尚未选择",
-					"suggestedOptions": "建议选项（点击填入，可补充说明）",
-					"optional": "（可选）",
-					"previewHint": "下一步只预览请求；确认后才会提交到运行时。",
-					"cancel": "取消",
-					"preview": "预览操作",
-					"confirmTitle": "确认{{action}}",
-					"newRun": "新建",
-					"confirmScope": "协调者：{{coordinator}} · Run：{{run}}",
-					"confirmWarning": "仅执行一次；超时或连接中断不会自动重试。此操作可能影响正在运行的 Agent。",
-					"waiting": "等待运行时确认…",
-					"confirm": "确认执行"
-				},
-				"preflight": {
-					"stateUnavailable": "当前状态不可用，刷新后再确认。",
-					"coordinatorChanged": "协调者已改变，重新预览后再确认。",
-					"runChanged": "编排范围已改变，重新选择 Run 并预览。",
-					"readOnly": "此 Run 已变为只读。",
-					"taskNotReady": "任务已不再就绪，刷新后检查当前状态。",
-					"gateChanged": "决策门或关联任务状态已改变，未覆盖现有决策。",
-					"foreignTasks": "运行时返回了其他 Run 的任务，已拒绝操作。",
-					"foreignGates": "运行时返回了其他 Run 的决策门，已拒绝操作。"
-				},
-				"worker": {
-					"statePending": "待处理（pending）",
-					"stateDispatched": "已分派（dispatched）",
-					"stateCompleted": "已完成（completed）",
-					"stateCircuitBroken": "熔断已触发（circuit_broken）",
-					"stateStarting": "正在启动（starting）",
-					"stateReady": "已就绪（ready）",
-					"stateStartUnknown": "启动未确认（start_unknown）",
-					"stateFailed": "失败（failed）",
-					"stateSucceeded": "成功（succeeded）",
-					"stateStopping": "正在停止（stopping）",
-					"stateStopUnknown": "停止未确认（stop_unknown）",
-					"stateStopped": "已停止（stopped）",
-					"stateAbandoned": "已放弃（abandoned）",
-					"stateUnsupervised": "未受监督（unsupervised）",
-					"loaded": "已加载 {{loaded}} / {{total}} 个 Dispatch。进程状态由执行主机提供。",
-					"agent": "Agent",
-					"state": "Worker 状态",
-					"host": "执行主机",
-					"hostMissing": "主机信息未提供",
-					"process": "进程",
-					"viewOutput": "查看输出",
-					"intervene": "发送干预",
-					"empty": "尚无 Worker。为就绪任务分派一个正在运行的 Agent。",
-					"loadMore": "加载更多 Worker",
-					"liveness": {
-						"live": "已观测存活（live）",
-						"unverifiable": "无法核验（unverifiable）",
-						"exited": "已确认退出（exited）"
-					}
-				},
-				"output": {
-					"region": "Worker 输出",
-					"title": "执行输出",
-					"source": "输出来源",
-					"sourceAuto": "自动选择来源",
-					"sourceTranscript": "会话记录",
-					"sourceTerminal": "终端快照",
-					"wrongDispatch": "运行时返回了其他 Dispatch 的输出。",
-					"readFailed": "读取输出失败",
-					"selectWorker": "从列表选择一个 Worker",
-					"refresh": "读取最新",
-					"staleError": "读取失败；已有输出可能过期。{{error}}",
-					"emptyPage": "此页没有输出。",
-					"terminalReadOnly": "只读终端快照。单次最多读取 200 条，不向终端写入任何内容。",
-					"transcriptReadOnly": "只读会话记录。单次最多读取 200 条，不向终端写入任何内容。",
-					"clipped": "内容已截断，非完整执行记录。",
-					"empty": "选择 Worker 查看主机返回的输出。",
-					"loading": "正在读取执行主机…",
-					"livePoll": "每 3 秒读取所选 Agent 输出",
-					"agentLiveness": "Agent：{{liveness}}",
-					"terminalLiveness": "终端：{{liveness}}"
-				},
-				"receipt": {
-					"completed": "已记录结果",
-					"pending": "等待结果",
-					"absent": "未找到回执",
-					"wrongRequest": "运行时返回了其他请求的回执，已拒绝显示。",
-					"readFailed": "回执读取失败",
-					"region": "请求回执查询",
-					"requestId": "查询这次请求的回执",
-					"requestIdPlaceholder": "错误信息中的 requestId",
-					"inspect": "只读查询",
-					"safety": "使用当前配对身份查询，不重新执行请求。未找到回执不代表操作没有发生。"
-				},
-				"observe": {
-					"polling": "动态观测 · 每 {{seconds}} 秒刷新",
-					"paused": "观测已暂停",
-					"pause": "暂停观测",
-					"resume": "继续观测",
-					"readOnly": "暂停观测仅停止刷新，不会暂停 Agent 或任务。",
-					"invalidWorkerPage": "Worker 分页未正常结束，保留上次快照。"
-				},
-				"dag": {
-					"nodeLabel": "{{title}} · {{status}}。查看任务详情。",
-					"noAgent": "未关联 Agent",
-					"snapshotActivity": "快照 · 非实时活动",
-					"selectHint": "选择节点查看依赖与执行详情",
-					"hostVerdict": "{{host}} · {{verdict}}",
-					"working": "工作中",
-					"blocked": "需要处理",
-					"waiting": "等待中",
-					"done": "Agent 本轮结束",
-					"activityUnknown": "活动状态未确认",
-					"empty": "为此 Run 构建任务依赖图",
-					"emptyDescription": "添加任务及前置依赖。任务派发后，图中将显示 Agent 的执行活动。",
-					"region": "动态任务依赖图",
-					"title": "任务 DAG",
-					"stale": "快照已过期",
-					"live": "观测中",
-					"paused": "观测已暂停",
-					"refreshInterval": "每 {{seconds}} 秒轮询",
-					"zoomOut": "缩小",
-					"zoomIn": "放大",
-					"fit": "适应画布",
-					"canvas": "依赖图画布。滚动平移，方向键在任务及其依赖之间移动。",
-					"legend": "箭头：前置任务 → 后续任务。流动连线表示刚观测到的 Agent 工作。",
-					"incomplete": "部分依赖缺失或存在循环。虚线连接尚未解析，图不会推断这些任务的执行顺序。",
-					"showUnresolved": "查看未解析任务 ID",
-					"partialWorkers": "图中只显示已加载的派发记录；运行时还有更多记录。",
-					"inspector": "选中任务详情",
-					"attempts": "已加载 {{count}} 次派发记录",
-					"selectDispatch": "选择派发记录",
-					"chooseAttempt": "选择一次派发查看",
-					"currentAttempt": " · 当前",
-					"agentStatus": "{{provider}} · {{activity}}",
-					"noDispatch": "此任务尚无已加载的派发记录。可将就绪任务分派给现有 Agent。",
-					"tab": "动态 DAG",
-					"hostUnreachable": "主机不可达 · 不代表已退出",
-					"pastAttempts": "{{count}} 次历史派发",
-					"unavailable": "读取失败 · 保留上次快照",
-					"keyboardHint": "方向键移动 · ←/→ 沿依赖跳转",
-					"earlierAttempt": "历史派发 · 非当前",
-					"textTruncated": "此视图收到的是截断后的说明或结果。完整内容请在 Orca 中查看。"
-				},
-				"plugin": {
-					"title": "Orchestra · Agent DAG",
-					"readOnlyBadge": "只读观测",
-					"boundary": "此面板只读。派发、干预和决策仍在 Orca 的 Orchestra 中进行，每项操作都需预览并确认。",
-					"noRuns": "此 Orca 上还没有 Run",
-					"noHost": "请在 Orca 中打开此面板。",
-					"readOnlyRefusal": "此插件视图只读。派发、发消息或决策请使用 Orca 中的 Orchestra。",
-					"notApproved": "此插件尚未获准读取 Orchestra。请在“设置 → 插件”中查看。",
-					"unsupportedHost": "当前 Orca 未向插件提供 Orchestra 读取能力。请升级到 1.4.246 或更高版本。",
-					"rateLimited": "Orca 正在限制此面板的读取频率，保留上次快照。",
-					"runtimeUnavailable": "Orchestration 运行时暂不可用，保留上次快照。"
-				},
-				"pluginFrame": {
-					"scope": "写操作需预览并确认",
-					"target": {
-						"label": "主机",
-						"local": "本机",
-						"unreadable": "无法读取已保存的服务器。请重启 Orca 并重新打开此面板。",
-						"runtimeNotFound": "找不到当前 Orca 的运行时。请重启 Orca 后重试。",
-						"remoteUnavailable": "此插件版本无法连接已保存的服务器。请重新构建插件并打开此面板。"
-					},
-					"noHost": "请在 Orca 中打开此面板。",
-					"updateOrca": "此 Orca 无法运行 Orchestra 插件的 worker，请升级到 Orca 1.4.246 或更高版本。",
-					"approve": "请在 设置 → 插件 中批准 Orchestra 插件，然后重新打开此面板。",
-					"paced": "Orca 正在限制此面板的读取频率，已保留上次快照。"
-				}
-			},
-			"auto": { "components": { "ui": {
-				"color": { "picker": {
-					"ebcf6ba29e": "无效的十六进制颜色。",
-					"faa855a582": "十六进制",
-					"1cec618bcc": "{{value0}} 选择器"
-				} },
-				"dialog": {
-					"f26c4baeda": "关闭",
-					"minimize": "最小化"
-				},
-				"repo": { "multi": { "combobox": {
-					"4471d4a1c0": "没有符合您搜索条件的项目。",
-					"bfd8ce21c6": "所有项目",
-					"a58a0cd100": "搜索项目...",
-					"65a3dae41d": "没有项目"
-				} } },
-				"sheet": { "1189e9fe0a": "关闭" }
-			} } }
-		}, true, true);
-		if (i18n.language !== language) await i18n.changeLanguage(language).catch(() => void 0);
+
+	function readOrchestraLanguage() {
+	  try {
+	    const saved = globalThis.localStorage?.getItem(LANGUAGE_KEY)
+	    if (isOrchestraLanguage(saved)) return saved
+	  } catch {
+	    // Браузерный фрейм Orca может иметь непрозрачный origin.
+	  }
+	  return 'ru'
+	}
+
+	function saveOrchestraLanguage(language) {
+	  try {
+	    const storage = globalThis.localStorage
+	    if (!storage) return false
+	    storage.setItem(LANGUAGE_KEY, language)
+	    return true
+	  } catch {
+	    return false
+	  }
+	}
+	var orchestraFrameCatalogs = {
+	  "ru": {
+	    "orchestra": {
+	      "mutation": {
+	        "notSent": "Операция не отправлена. {{reason}}",
+	        "confirmed": "{{action}} — среда выполнения подтвердила успех.",
+	        "preflightUnavailable": "Операция не отправлена. Обновите данные и повторите проверку.",
+	        "unconfirmed": "Запрос не подтверждён.",
+	        "failed": "Запрос завершился ошибкой или остался неподтверждённым. Автоматический повтор отключён.",
+	        "recovery": "Операция могла выполниться. Перед повтором проверьте квитанцию и состояние задачи, контрольной точки или получателя.",
+	        "inspect": "Обновить и проверить состояние",
+	        "unlock": "Состояние проверено, разблокировать запись"
+	      },
+	      "title": "Orchestra",
+	      "subtitle": "Оркестрация · Управление · Наблюдение",
+	      "read": {
+	        "failed": "Не удалось прочитать данные. Операции записи приостановлены.",
+	        "preserved": "Показан последний полученный снимок. Состояние исполнителя при сбое связи неизвестно.",
+	        "updatedAt": "Последнее обновление в {{time}}",
+	        "waiting": "Ожидание данных среды выполнения",
+	        "unavailable": "Чтение недоступно"
+	      },
+	      "refresh": "Обновить",
+	      "runs": {
+	        "limit": "Достигнут предел списка. Показаны последние 500 загруженных запусков."
+	      },
+	      "connection": {
+	        "changed": "Сопряжённый сервер изменился. Откройте Orchestra заново.",
+	        "confirmation": "Текущий сопряжённый сервер. Операции требуют подтверждения."
+	      },
+	      "back": "Вернуться в Orca",
+	      "open": "Orchestra · Оркестрация и наблюдение",
+	      "data": {
+	        "invalidList": "Некорректный список строк.",
+	        "crossRun": "Сервер вернул данные другого запуска.",
+	        "partialHosts": "Некоторые узлы выполнения временно недоступны для наблюдения.",
+	        "missingOutput": "Сервер не вернул вывод исполнителя из указанного источника.",
+	        "taskLimit": "Показано {{shown}} из {{total}} задач.",
+	        "gateLimit": "Показано {{shown}} из {{total}} контрольных точек.",
+	        "crossRunWorkers": "Сервер вернул исполнителей другого запуска.",
+	        "incompatible": "Некорректный ответ среды выполнения. Проверьте совместимость клиента и сервера.",
+	        "readFailed": "Не удалось прочитать состояние оркестрации.",
+	        "workerLimit": "Достигнут предел отображения исполнителей ({{limit}})."
+	      },
+	      "runView": {
+	        "emptyDescription": "Выберите запуск, чтобы увидеть зависимости задач, вывод исполнителей и ожидающие решения. Создание задач, назначение и отправка сообщений требуют подтверждения.",
+	        "objective": "Цель запуска",
+	        "intervene": "Отправить сообщение",
+	        "legacyReadOnly": "Запуск старого формата доступен для чтения. Оркестратор может перенести его штатными средствами Orca.",
+	        "observationMode": "Режим наблюдения. Укажите оркестратора слева, чтобы открыть предпросмотр операций.",
+	        "tasksTab": "Зависимости задач",
+	        "workersTab": "Исполнители и вывод",
+	        "emptyTitle": "Выберите запуск",
+	        "overview": "Обзор запуска",
+	        "totalTasks": "Всего задач",
+	        "completedTasks": "Завершено",
+	        "runningTasks": "Выполняется",
+	        "pendingDecisions": "Ожидают решения",
+	        "loadingSnapshot": "Загрузка задач, исполнителей и контрольных точек…",
+	        "missingSnapshot": "Снимок запуска ещё не получен. Обновите данные.",
+	        "decisionsTab": "Решения"
+	      },
+	      "tasks": {
+	        "add": "Добавить задачу",
+	        "columnWaiting": "Ожидают зависимостей",
+	        "columnReady": "Готовы к назначению",
+	        "columnRunning": "Выполняются",
+	        "columnFinished": "Завершённые",
+	        "statusPending": "Ожидает выполнения",
+	        "statusBlocked": "Заблокировано",
+	        "statusReady": "Готово к назначению",
+	        "statusDispatched": "Назначено",
+	        "statusCompleted": "Завершено",
+	        "statusFailed": "Ошибка выполнения",
+	        "emptyTitle": "Добавьте первую задачу",
+	        "emptyDescription": "Разбейте цель на задачи. Зависимости задают порядок выполнения. Агент запускается отдельной операцией.",
+	        "specification": "Описание задачи",
+	        "dependencies": "Зависимости",
+	        "result": "Результат выполнения",
+	        "dispatch": "Назначить агенту",
+	        "emptyColumn": "Задач пока нет"
+	      },
+	      "runSidebar": {
+	        "list": "Список запусков",
+	        "select": "Выбрать запуск",
+	        "coordinatorPlaceholder": "term_… или адрес сессии",
+	        "heading": "Запуски",
+	        "legacy": "Запуск старого формата · Только чтение",
+	        "loadMore": "Загрузить ещё запуски",
+	        "coordinator": "Идентификатор оркестратора",
+	        "identityHint": "Укажите оркестратора этого запуска. Среда выполнения проверит права на операцию.",
+	        "useCoordinator": "Использовать оркестратора этого запуска",
+	        "create": "Новый запуск",
+	        "safety": "Для изменения данных необходимы предпросмотр и подтверждение.",
+	        "loading": "Загрузка запусков…",
+	        "empty": "Запусков пока нет. Укажите идентификатор оркестратора и создайте первый запуск."
+	      },
+	      "decisions": {
+	        "title": "Решения пользователя",
+	        "description": "Контрольная точка приостанавливает задачу до принятия решения.",
+	        "empty": "Нет ожидающих решений.",
+	        "resolve": "Ввести решение"
+	      },
+	      "actions": {
+	        "runTitle": "Новый запуск",
+	        "runDescription": "Создаёт запуск для выбранного оркестратора. Исполнители запускаются отдельно.",
+	        "objective": "Цель",
+	        "taskTitle": "Добавить задачу",
+	        "taskDescription": "Добавляет задачу в текущий запуск. Её можно назначить вручную после завершения зависимостей.",
+	        "taskName": "Название задачи",
+	        "taskSpec": "Описание задачи",
+	        "dependencies": "ID задач, от которых она зависит",
+	        "dependenciesHint": "Разделите ID запятыми или переносами строк. Если зависимостей нет, оставьте поле пустым.",
+	        "messageTitle": "Отправить сообщение",
+	        "messageDescription": "Отправляет приоритетное сообщение выбранному агенту. Получение и выполнение проверяются отдельно.",
+	        "recipient": "Получатель",
+	        "recipientHint": "Укажите точный идентификатор терминала, адрес сессии Orca или адрес назначения. Массовая рассылка недоступна.",
+	        "subject": "Тема",
+	        "messageBody": "Текст сообщения",
+	        "dispatchTitle": "Назначить задачу",
+	        "dispatchDescription": "Задача «{{taskTitle}}» будет передана агенту, который может сразу начать работу.",
+	        "targetAgent": "Агент-исполнитель",
+	        "targetAgentHint": "Укажите точный идентификатор терминала или адрес сессии Orca. Выберите агента без роли текущего оркестратора.",
+	        "gateTitle": "Принять решение",
+	        "gateDescription": "{{question}}\nПосле отправки решение будет записано, а задача снова станет готовой к назначению. Даже ответы «Отказать» и «Подождать» снимают блокировку. Чтобы оставить задачу заблокированной, отмените операцию.",
+	        "resolution": "Решение",
+	        "coordinatorRequired": "Укажите идентификатор оркестратора.",
+	        "runRequired": "Выберите запуск.",
+	        "fieldRequired": "Заполните поле «{{field}}».",
+	        "singleRecipientRequired": "Укажите один точный адрес получателя.",
+	        "selfDispatchRefused": "Назначение задачи текущему оркестратору недоступно.",
+	        "invalidDependencies": "Укажите ID задач через запятую или с новой строки.",
+	        "missingTaskId": "ID задачи отсутствует. Обновите данные и повторите попытку.",
+	        "missingGateId": "ID контрольной точки отсутствует. Обновите данные и повторите попытку.",
+	        "coordinator": "Оркестратор",
+	        "unspecified": "Не указан",
+	        "currentRun": "Текущий запуск",
+	        "unselected": "Не выбран",
+	        "suggestedOptions": "Предложенные варианты. Можно дополнить выбранный вариант.",
+	        "optional": "Необязательно",
+	        "previewHint": "На следующем шаге откроется предпросмотр. Запрос отправляется после подтверждения.",
+	        "cancel": "Отмена",
+	        "preview": "Предпросмотр операции",
+	        "confirmTitle": "Подтверждение операции «{{action}}»",
+	        "newRun": "Новый запуск",
+	        "confirmScope": "Оркестратор: {{coordinator}} · Запуск: {{run}}",
+	        "confirmWarning": "Запрос отправляется один раз. При потере связи или тайм-ауте автоматический повтор отключён. Операция может затронуть работающего агента.",
+	        "waiting": "Ожидание подтверждения среды выполнения…",
+	        "confirm": "Подтвердить"
+	      },
+	      "preflight": {
+	        "stateUnavailable": "Текущее состояние недоступно. Обновите данные перед подтверждением.",
+	        "coordinatorChanged": "Оркестратор изменился. Откройте предпросмотр заново.",
+	        "runChanged": "Область запуска изменилась. Выберите запуск и откройте предпросмотр заново.",
+	        "readOnly": "Запуск стал доступен только для чтения.",
+	        "taskNotReady": "Задача больше не готова. Обновите данные и проверьте состояние.",
+	        "gateChanged": "Контрольная точка или задача изменилась. Ранее принятое решение сохранено.",
+	        "foreignTasks": "Среда выполнения вернула задачи другого запуска. Операция отклонена.",
+	        "foreignGates": "Среда выполнения вернула контрольные точки другого запуска. Операция отклонена."
+	      },
+	      "worker": {
+	        "statePending": "Ожидает выполнения (pending)",
+	        "stateDispatched": "Назначено (dispatched)",
+	        "stateCompleted": "Завершено (completed)",
+	        "stateCircuitBroken": "Сработала защита от повторных сбоев (circuit_broken)",
+	        "stateStarting": "Запускается (starting)",
+	        "stateReady": "Готово (ready)",
+	        "stateStartUnknown": "Запуск не подтверждён (start_unknown)",
+	        "stateFailed": "Ошибка выполнения (failed)",
+	        "stateSucceeded": "Выполнено успешно (succeeded)",
+	        "stateStopping": "Останавливается (stopping)",
+	        "stateStopUnknown": "Остановка не подтверждена (stop_unknown)",
+	        "stateStopped": "Остановлено (stopped)",
+	        "stateAbandoned": "Прекращено (abandoned)",
+	        "stateUnsupervised": "Без наблюдения (unsupervised)",
+	        "loaded": "Загружено {{loaded}} из {{total}} назначений. Состояние процесса сообщает узел выполнения.",
+	        "agent": "Агент",
+	        "state": "Состояние исполнителя",
+	        "host": "Узел выполнения",
+	        "hostMissing": "Узел не указан",
+	        "process": "Процесс",
+	        "viewOutput": "Показать вывод",
+	        "intervene": "Отправить сообщение",
+	        "empty": "Исполнителей пока нет. Назначьте готовую задачу работающему агенту.",
+	        "loadMore": "Загрузить ещё исполнителей",
+	        "liveness": {
+	          "live": "Работает (live)",
+	          "unverifiable": "Состояние не подтверждено (unverifiable)",
+	          "exited": "Завершился (exited)"
+	        }
+	      },
+	      "output": {
+	        "region": "Вывод исполнителя",
+	        "title": "Вывод выполнения",
+	        "source": "Источник вывода",
+	        "sourceAuto": "Выбрать источник автоматически",
+	        "sourceTranscript": "Запись сессии",
+	        "sourceTerminal": "Снимок терминала",
+	        "wrongDispatch": "Среда выполнения вернула вывод другого назначения.",
+	        "readFailed": "Не удалось прочитать вывод",
+	        "selectWorker": "Выберите исполнителя из списка",
+	        "refresh": "Загрузить последние данные",
+	        "staleError": "Не удалось прочитать данные. Показанный вывод мог устареть. {{error}}",
+	        "emptyPage": "На этой странице нет вывода.",
+	        "terminalReadOnly": "Снимок терминала только для чтения. До 200 записей за запрос.",
+	        "transcriptReadOnly": "Запись сессии только для чтения. До 200 записей за запрос.",
+	        "clipped": "Вывод усечён.",
+	        "empty": "Выберите исполнителя, чтобы увидеть вывод от узла выполнения.",
+	        "loading": "Чтение данных узла выполнения…",
+	        "livePoll": "Обновлять вывод выбранного агента каждые 3 секунды",
+	        "agentLiveness": "Агент: {{liveness}}",
+	        "terminalLiveness": "Терминал: {{liveness}}"
+	      },
+	      "receipt": {
+	        "completed": "Результат записан",
+	        "pending": "Ожидание результата",
+	        "absent": "Квитанция не найдена",
+	        "wrongRequest": "Среда выполнения вернула квитанцию другого запроса. Она скрыта.",
+	        "readFailed": "Не удалось прочитать квитанцию",
+	        "region": "Проверка квитанции запроса",
+	        "requestId": "Найти квитанцию запроса",
+	        "requestIdPlaceholder": "requestId из сообщения об ошибке",
+	        "inspect": "Проверить",
+	        "safety": "Проверка использует текущую сопряжённую сессию и не повторяет операцию. Операция могла выполниться и без квитанции."
+	      },
+	      "observe": {
+	        "polling": "Наблюдение · Обновление каждые {{seconds}} с",
+	        "paused": "Наблюдение приостановлено",
+	        "pause": "Приостановить",
+	        "resume": "Возобновить",
+	        "readOnly": "Пауза останавливает обновление данных. Агенты и задачи продолжат работу.",
+	        "invalidWorkerPage": "Не удалось получить все страницы исполнителей. Показан последний успешно полученный снимок."
+	      },
+	      "dag": {
+	        "nodeLabel": "{{title}} · {{status}}. Показать сведения о задаче.",
+	        "noAgent": "Агент не назначен",
+	        "snapshotActivity": "Снимок состояния",
+	        "selectHint": "Выберите узел, чтобы увидеть зависимости и сведения о выполнении",
+	        "hostVerdict": "{{host}} · {{verdict}}",
+	        "working": "Работает",
+	        "blocked": "Требует внимания",
+	        "waiting": "Ожидает",
+	        "done": "Агент закончил текущий этап",
+	        "activityUnknown": "Активность не подтверждена",
+	        "empty": "Добавьте задачи для построения графа",
+	        "emptyDescription": "Добавьте задачи и зависимости. После назначения граф покажет активность агентов.",
+	        "region": "Граф зависимостей задач",
+	        "title": "Граф задач (DAG)",
+	        "stale": "Снимок устарел",
+	        "live": "Наблюдение включено",
+	        "paused": "Наблюдение приостановлено",
+	        "refreshInterval": "Опрос каждые {{seconds}} с",
+	        "zoomOut": "Уменьшить",
+	        "zoomIn": "Увеличить",
+	        "fit": "Уместить граф",
+	        "canvas": "Область графа. Прокручивайте её и перемещайтесь между задачами и зависимостями клавишами со стрелками.",
+	        "legend": "Стрелки показывают зависимости. Движущиеся линии отмечают недавнюю активность агента.",
+	        "incomplete": "Часть зависимостей отсутствует или образует цикл. Пунктиром отмечены связи с неопределённым порядком выполнения.",
+	        "showUnresolved": "Показать ID неразрешённых задач",
+	        "partialWorkers": "Показаны загруженные назначения. В среде выполнения есть и другие записи.",
+	        "inspector": "Сведения о выбранной задаче",
+	        "attempts": "Загружено назначений: {{count}}",
+	        "selectDispatch": "Выбрать назначение",
+	        "chooseAttempt": "Выберите назначение для просмотра",
+	        "currentAttempt": " · Текущее",
+	        "agentStatus": "{{provider}} · {{activity}}",
+	        "noDispatch": "Для этой задачи ещё нет загруженных назначений. Готовую задачу можно назначить существующему агенту.",
+	        "tab": "Граф задач",
+	        "hostUnreachable": "Узел недоступен. Выход исполнителя не подтверждён.",
+	        "pastAttempts": "Предыдущих назначений: {{count}}",
+	        "unavailable": "Ошибка чтения · Показан предыдущий снимок",
+	        "keyboardHint": "Стрелки перемещают фокус. ← и → переходят по зависимостям.",
+	        "earlierAttempt": "Предыдущее назначение",
+	        "textTruncated": "Описание или результат усечены. Полный текст доступен в Orca."
+	      },
+	      "plugin": {
+	        "title": "Orchestra · Граф агентов",
+	        "readOnlyBadge": "Только чтение",
+	        "boundary": "Эта панель предназначена для наблюдения. Назначения, сообщения и решения доступны через предпросмотр и подтверждение в Orca.",
+	        "noRuns": "В этой Orca пока нет запусков",
+	        "noHost": "Откройте панель в Orca.",
+	        "readOnlyRefusal": "В этой панели доступно наблюдение. Для назначения, отправки сообщений и принятия решений используйте Orchestra в Orca.",
+	        "notApproved": "Доступ к данным Orchestra ожидает подтверждения. Откройте «Настройки → Плагины».",
+	        "unsupportedHost": "Эта версия Orca не предоставляет плагину доступ к данным Orchestra. Обновите Orca до 1.4.246 или новее.",
+	        "rateLimited": "Orca ограничила частоту запросов. Показан предыдущий снимок.",
+	        "runtimeUnavailable": "Среда оркестрации временно недоступна. Показан предыдущий снимок."
+	      },
+	      "pluginFrame": {
+	        "scope": "Изменения требуют предпросмотра и подтверждения",
+	        "target": {
+	          "label": "Узел",
+	          "local": "Этот компьютер",
+	          "unreadable": "Не удалось прочитать сохранённые серверы. Перезапустите Orca и откройте панель заново.",
+	          "runtimeNotFound": "Не удалось найти среду выполнения этой Orca. Перезапустите Orca и повторите попытку.",
+	          "remoteUnavailable": "Эта сборка не подключается к сохранённым серверам. Пересоберите плагин и откройте панель заново."
+	        },
+	        "noHost": "Откройте панель в Orca.",
+	        "updateOrca": "Эта версия Orca не может запустить серверную часть Orchestra. Обновите Orca до 1.4.246 или новее.",
+	        "approve": "Подтвердите плагин Orchestra в разделе «Настройки → Плагины» и откройте панель заново.",
+	        "paced": "Orca ограничила частоту запросов. Показан предыдущий снимок.",
+	        "language": "Язык интерфейса",
+	        "languageStorage": "В этом фрейме язык действует до его закрытия."
+	      }
+	    },
+	    "auto": {
+	      "components": {
+	        "ui": {
+	          "color": {
+	            "picker": {
+	              "ebcf6ba29e": "Некорректный шестнадцатеричный цвет.",
+	              "faa855a582": "Шестнадцатеричный код",
+	              "1cec618bcc": "Выбор цвета {{value0}}"
+	            }
+	          },
+	          "dialog": {
+	            "f26c4baeda": "Закрыть",
+	            "minimize": "Свернуть"
+	          },
+	          "repo": {
+	            "multi": {
+	              "combobox": {
+	                "4471d4a1c0": "Подходящих проектов нет.",
+	                "bfd8ce21c6": "Все проекты",
+	                "a58a0cd100": "Поиск проектов…",
+	                "65a3dae41d": "Проектов нет"
+	              }
+	            }
+	          },
+	          "sheet": {
+	            "1189e9fe0a": "Закрыть"
+	          }
+	        }
+	      }
+	    }
+	  },
+	  "zh": {
+	    "orchestra": {
+	      "mutation": {
+	        "notSent": "未发送操作：{{reason}}",
+	        "confirmed": "{{action}}：运行时已返回成功。",
+	        "preflightUnavailable": "未发送操作：无法重新核验当前状态，刷新后重试。",
+	        "unconfirmed": "请求未得到确认。",
+	        "failed": "请求失败或结果未确认，未自动重试。",
+	        "recovery": "操作可能已经生效。先查询回执并检查任务、决策或收件人，再决定是否发起新操作。",
+	        "inspect": "刷新并检查状态",
+	        "unlock": "我已检查，解除写入锁定"
+	      },
+	      "title": "Orchestra",
+	      "subtitle": "编排 · 干预 · 观测",
+	      "read": {
+	        "failed": "数据读取失败，已暂停写操作。",
+	        "preserved": "保留上次成功快照；连接失败不代表 Worker 已退出。",
+	        "updatedAt": "最近读取 {{time}}",
+	        "waiting": "等待运行时数据",
+	        "unavailable": "读取不可用"
+	      },
+	      "refresh": "刷新",
+	      "runs": {
+	        "limit": "运行列表达到显示上限，仅显示最近加载的 500 个 Run。"
+	      },
+	      "connection": {
+	        "changed": "配对服务器已改变。请重新打开 Orchestra 后再操作。",
+	        "confirmation": "使用当前配对服务器 · 操作前需确认"
+	      },
+	      "back": "返回 Orca",
+	      "open": "Orchestra · 编排与观测",
+	      "data": {
+	        "invalidList": "字符串列表格式无效。",
+	        "crossRun": "服务器返回了其他 Run 的数据。",
+	        "partialHosts": "部分执行主机暂时无法观测。",
+	        "missingOutput": "服务器没有返回所声明来源的 Worker 输出。",
+	        "taskLimit": "显示 {{total}} 个任务中的 {{shown}} 个。",
+	        "gateLimit": "显示 {{total}} 个决策门中的 {{shown}} 个。",
+	        "crossRunWorkers": "服务器返回了其他 Run 的 Worker。",
+	        "incompatible": "运行时响应格式异常，请检查客户端与服务器版本是否兼容。",
+	        "readFailed": "无法读取编排状态。",
+	        "workerLimit": "已达到 {{limit}} 个 Worker 的显示上限。"
+	      },
+	      "runView": {
+	        "emptyDescription": "选择一个 Run，查看任务依赖、Worker 输出和待决策事项。新增任务、分派或发送干预，都由你确认后执行。",
+	        "objective": "运行目标",
+	        "intervene": "发送干预",
+	        "legacyReadOnly": "此 Run 为旧版只读记录。请由实际协调者使用 Orca 的迁移流程处理；这里不提供接管操作。",
+	        "observationMode": "当前为观察模式。在左侧指定协调者后，才能预览编排与干预操作。",
+	        "tasksTab": "任务依赖",
+	        "workersTab": "Worker 与输出",
+	        "emptyTitle": "把协作过程放在同一张桌面上",
+	        "overview": "运行概览",
+	        "totalTasks": "任务总数",
+	        "completedTasks": "已完成",
+	        "runningTasks": "执行中",
+	        "pendingDecisions": "待决策",
+	        "loadingSnapshot": "正在读取任务、Worker 与决策…",
+	        "missingSnapshot": "尚未取得此 Run 的快照，请刷新。",
+	        "decisionsTab": "决策"
+	      },
+	      "tasks": {
+	        "add": "添加任务",
+	        "columnWaiting": "等待依赖",
+	        "columnReady": "可分派",
+	        "columnRunning": "执行中",
+	        "columnFinished": "已结束",
+	        "statusPending": "等待中",
+	        "statusBlocked": "阻塞",
+	        "statusReady": "就绪",
+	        "statusDispatched": "已分派",
+	        "statusCompleted": "完成",
+	        "statusFailed": "失败",
+	        "emptyTitle": "为这个 Run 添加第一个任务",
+	        "emptyDescription": "把目标拆成任务，通过依赖关系控制执行顺序。创建任务不会启动 Agent。",
+	        "specification": "任务说明",
+	        "dependencies": "前置依赖",
+	        "result": "执行结果",
+	        "dispatch": "分派给 Agent",
+	        "emptyColumn": "暂无任务"
+	      },
+	      "runSidebar": {
+	        "list": "Run 列表",
+	        "select": "选择 Run",
+	        "coordinatorPlaceholder": "term_… 或会话地址",
+	        "heading": "运行目标 / Runs",
+	        "legacy": "旧版 Run · 只读",
+	        "loadMore": "加载更多 Run",
+	        "coordinator": "操作身份 · 协调者句柄",
+	        "identityHint": "明确指定拥有此 Run 的协调者。运行时仍会校验权限；此界面不会接管旧 Run。",
+	        "useCoordinator": "使用此 Run 的协调者",
+	        "create": "新建 Run",
+	        "safety": "浏览不会分派任务；所有写操作都需要预览和确认。",
+	        "loading": "正在读取 Runs…",
+	        "empty": "还没有 Run。填写协调者句柄后，新建一个运行目标。"
+	      },
+	      "decisions": {
+	        "title": "人工决策",
+	        "description": "决策门暂停后续执行，等待明确的处理意见。",
+	        "empty": "当前没有待处理的决策。",
+	        "resolve": "填写处理意见"
+	      },
+	      "actions": {
+	        "runTitle": "新建编排",
+	        "runDescription": "创建 Run 并绑定指定协调者；不会自动启动工作代理。",
+	        "objective": "目标",
+	        "taskTitle": "插入任务",
+	        "taskDescription": "添加到当前编排；任务满足依赖后可手动派发。",
+	        "taskName": "任务名称",
+	        "taskSpec": "任务说明",
+	        "dependencies": "前置任务 ID",
+	        "dependenciesHint": "多个 ID 用英文逗号或换行分隔；留空表示无依赖。",
+	        "messageTitle": "发送干预消息",
+	        "messageDescription": "向指定代理发送高优先级消息。发送不代表代理已读取或执行。",
+	        "recipient": "接收者",
+	        "recipientHint": "使用精确终端句柄、Orca 会话地址或 Dispatch 地址；不支持 @ 群发。",
+	        "subject": "主题",
+	        "messageBody": "干预内容",
+	        "dispatchTitle": "派发任务",
+	        "dispatchDescription": "将“{{taskTitle}}”注入目标代理，可能立即触发执行。",
+	        "targetAgent": "目标代理",
+	        "targetAgentHint": "精确终端句柄或 Orca 会话地址；不能是当前协调者。",
+	        "gateTitle": "回应决策门",
+	        "gateDescription": "{{question}}\n提交会记录处理意见，并将关联任务重新标为“就绪”。填写“拒绝”或“等待”也不会继续阻塞任务；如需保持阻塞，请取消。",
+	        "resolution": "决策内容",
+	        "coordinatorRequired": "先指定本次操作的协调者句柄。",
+	        "runRequired": "先选择要操作的编排。",
+	        "fieldRequired": "填写{{field}}。",
+	        "singleRecipientRequired": "输入单个精确接收者地址，不支持群发。",
+	        "selfDispatchRefused": "不能将任务派发给当前协调者。",
+	        "invalidDependencies": "依赖项应为任务 ID，用英文逗号或换行分隔。",
+	        "missingTaskId": "任务 ID 缺失，刷新后重试。",
+	        "missingGateId": "决策门 ID 缺失，刷新后重试。",
+	        "coordinator": "协调者",
+	        "unspecified": "尚未指定",
+	        "currentRun": "当前 Run",
+	        "unselected": "尚未选择",
+	        "suggestedOptions": "建议选项（点击填入，可补充说明）",
+	        "optional": "（可选）",
+	        "previewHint": "下一步只预览请求；确认后才会提交到运行时。",
+	        "cancel": "取消",
+	        "preview": "预览操作",
+	        "confirmTitle": "确认{{action}}",
+	        "newRun": "新建",
+	        "confirmScope": "协调者：{{coordinator}} · Run：{{run}}",
+	        "confirmWarning": "仅执行一次；超时或连接中断不会自动重试。此操作可能影响正在运行的 Agent。",
+	        "waiting": "等待运行时确认…",
+	        "confirm": "确认执行"
+	      },
+	      "preflight": {
+	        "stateUnavailable": "当前状态不可用，刷新后再确认。",
+	        "coordinatorChanged": "协调者已改变，重新预览后再确认。",
+	        "runChanged": "编排范围已改变，重新选择 Run 并预览。",
+	        "readOnly": "此 Run 已变为只读。",
+	        "taskNotReady": "任务已不再就绪，刷新后检查当前状态。",
+	        "gateChanged": "决策门或关联任务状态已改变，未覆盖现有决策。",
+	        "foreignTasks": "运行时返回了其他 Run 的任务，已拒绝操作。",
+	        "foreignGates": "运行时返回了其他 Run 的决策门，已拒绝操作。"
+	      },
+	      "worker": {
+	        "statePending": "待处理（pending）",
+	        "stateDispatched": "已分派（dispatched）",
+	        "stateCompleted": "已完成（completed）",
+	        "stateCircuitBroken": "熔断已触发（circuit_broken）",
+	        "stateStarting": "正在启动（starting）",
+	        "stateReady": "已就绪（ready）",
+	        "stateStartUnknown": "启动未确认（start_unknown）",
+	        "stateFailed": "失败（failed）",
+	        "stateSucceeded": "成功（succeeded）",
+	        "stateStopping": "正在停止（stopping）",
+	        "stateStopUnknown": "停止未确认（stop_unknown）",
+	        "stateStopped": "已停止（stopped）",
+	        "stateAbandoned": "已放弃（abandoned）",
+	        "stateUnsupervised": "未受监督（unsupervised）",
+	        "loaded": "已加载 {{loaded}} / {{total}} 个 Dispatch。进程状态由执行主机提供。",
+	        "agent": "Agent",
+	        "state": "Worker 状态",
+	        "host": "执行主机",
+	        "hostMissing": "主机信息未提供",
+	        "process": "进程",
+	        "viewOutput": "查看输出",
+	        "intervene": "发送干预",
+	        "empty": "尚无 Worker。为就绪任务分派一个正在运行的 Agent。",
+	        "loadMore": "加载更多 Worker",
+	        "liveness": {
+	          "live": "已观测存活（live）",
+	          "unverifiable": "无法核验（unverifiable）",
+	          "exited": "已确认退出（exited）"
+	        }
+	      },
+	      "output": {
+	        "region": "Worker 输出",
+	        "title": "执行输出",
+	        "source": "输出来源",
+	        "sourceAuto": "自动选择来源",
+	        "sourceTranscript": "会话记录",
+	        "sourceTerminal": "终端快照",
+	        "wrongDispatch": "运行时返回了其他 Dispatch 的输出。",
+	        "readFailed": "读取输出失败",
+	        "selectWorker": "从列表选择一个 Worker",
+	        "refresh": "读取最新",
+	        "staleError": "读取失败；已有输出可能过期。{{error}}",
+	        "emptyPage": "此页没有输出。",
+	        "terminalReadOnly": "只读终端快照。单次最多读取 200 条，不向终端写入任何内容。",
+	        "transcriptReadOnly": "只读会话记录。单次最多读取 200 条，不向终端写入任何内容。",
+	        "clipped": "内容已截断，非完整执行记录。",
+	        "empty": "选择 Worker 查看主机返回的输出。",
+	        "loading": "正在读取执行主机…",
+	        "livePoll": "每 3 秒读取所选 Agent 输出",
+	        "agentLiveness": "Agent：{{liveness}}",
+	        "terminalLiveness": "终端：{{liveness}}"
+	      },
+	      "receipt": {
+	        "completed": "已记录结果",
+	        "pending": "等待结果",
+	        "absent": "未找到回执",
+	        "wrongRequest": "运行时返回了其他请求的回执，已拒绝显示。",
+	        "readFailed": "回执读取失败",
+	        "region": "请求回执查询",
+	        "requestId": "查询这次请求的回执",
+	        "requestIdPlaceholder": "错误信息中的 requestId",
+	        "inspect": "只读查询",
+	        "safety": "使用当前配对身份查询，不重新执行请求。未找到回执不代表操作没有发生。"
+	      },
+	      "observe": {
+	        "polling": "动态观测 · 每 {{seconds}} 秒刷新",
+	        "paused": "观测已暂停",
+	        "pause": "暂停观测",
+	        "resume": "继续观测",
+	        "readOnly": "暂停观测仅停止刷新，不会暂停 Agent 或任务。",
+	        "invalidWorkerPage": "Worker 分页未正常结束，保留上次快照。"
+	      },
+	      "dag": {
+	        "nodeLabel": "{{title}} · {{status}}。查看任务详情。",
+	        "noAgent": "未关联 Agent",
+	        "snapshotActivity": "快照 · 非实时活动",
+	        "selectHint": "选择节点查看依赖与执行详情",
+	        "hostVerdict": "{{host}} · {{verdict}}",
+	        "working": "工作中",
+	        "blocked": "需要处理",
+	        "waiting": "等待中",
+	        "done": "Agent 本轮结束",
+	        "activityUnknown": "活动状态未确认",
+	        "empty": "为此 Run 构建任务依赖图",
+	        "emptyDescription": "添加任务及前置依赖。任务派发后，图中将显示 Agent 的执行活动。",
+	        "region": "动态任务依赖图",
+	        "title": "任务 DAG",
+	        "stale": "快照已过期",
+	        "live": "观测中",
+	        "paused": "观测已暂停",
+	        "refreshInterval": "每 {{seconds}} 秒轮询",
+	        "zoomOut": "缩小",
+	        "zoomIn": "放大",
+	        "fit": "适应画布",
+	        "canvas": "依赖图画布。滚动平移，方向键在任务及其依赖之间移动。",
+	        "legend": "箭头：前置任务 → 后续任务。流动连线表示刚观测到的 Agent 工作。",
+	        "incomplete": "部分依赖缺失或存在循环。虚线连接尚未解析，图不会推断这些任务的执行顺序。",
+	        "showUnresolved": "查看未解析任务 ID",
+	        "partialWorkers": "图中只显示已加载的派发记录；运行时还有更多记录。",
+	        "inspector": "选中任务详情",
+	        "attempts": "已加载 {{count}} 次派发记录",
+	        "selectDispatch": "选择派发记录",
+	        "chooseAttempt": "选择一次派发查看",
+	        "currentAttempt": " · 当前",
+	        "agentStatus": "{{provider}} · {{activity}}",
+	        "noDispatch": "此任务尚无已加载的派发记录。可将就绪任务分派给现有 Agent。",
+	        "tab": "动态 DAG",
+	        "hostUnreachable": "主机不可达 · 不代表已退出",
+	        "pastAttempts": "{{count}} 次历史派发",
+	        "unavailable": "读取失败 · 保留上次快照",
+	        "keyboardHint": "方向键移动 · ←/→ 沿依赖跳转",
+	        "earlierAttempt": "历史派发 · 非当前",
+	        "textTruncated": "此视图收到的是截断后的说明或结果。完整内容请在 Orca 中查看。"
+	      },
+	      "plugin": {
+	        "title": "Orchestra · Agent DAG",
+	        "readOnlyBadge": "只读观测",
+	        "boundary": "此面板只读。派发、干预和决策仍在 Orca 的 Orchestra 中进行，每项操作都需预览并确认。",
+	        "noRuns": "此 Orca 上还没有 Run",
+	        "noHost": "请在 Orca 中打开此面板。",
+	        "readOnlyRefusal": "此插件视图只读。派发、发消息或决策请使用 Orca 中的 Orchestra。",
+	        "notApproved": "此插件尚未获准读取 Orchestra。请在“设置 → 插件”中查看。",
+	        "unsupportedHost": "当前 Orca 未向插件提供 Orchestra 读取能力。请升级到 1.4.246 或更高版本。",
+	        "rateLimited": "Orca 正在限制此面板的读取频率，保留上次快照。",
+	        "runtimeUnavailable": "Orchestration 运行时暂不可用，保留上次快照。"
+	      },
+	      "pluginFrame": {
+	        "scope": "写操作需预览并确认",
+	        "target": {
+	          "label": "主机",
+	          "local": "本机",
+	          "unreadable": "无法读取已保存的服务器。请重启 Orca 并重新打开此面板。",
+	          "runtimeNotFound": "找不到当前 Orca 的运行时。请重启 Orca 后重试。",
+	          "remoteUnavailable": "此插件版本无法连接已保存的服务器。请重新构建插件并打开此面板。"
+	        },
+	        "noHost": "请在 Orca 中打开此面板。",
+	        "updateOrca": "此 Orca 无法运行 Orchestra 插件的 worker，请升级到 Orca 1.4.246 或更高版本。",
+	        "approve": "请在 设置 → 插件 中批准 Orchestra 插件，然后重新打开此面板。",
+	        "paced": "Orca 正在限制此面板的读取频率，已保留上次快照。",
+	        "language": "界面语言",
+	        "languageStorage": "此设置在关闭面板前有效。"
+	      }
+	    },
+	    "auto": {
+	      "components": {
+	        "ui": {
+	          "color": {
+	            "picker": {
+	              "ebcf6ba29e": "无效的十六进制颜色。",
+	              "faa855a582": "十六进制",
+	              "1cec618bcc": "{{value0}} 选择器"
+	            }
+	          },
+	          "dialog": {
+	            "f26c4baeda": "关闭",
+	            "minimize": "最小化"
+	          },
+	          "repo": {
+	            "multi": {
+	              "combobox": {
+	                "4471d4a1c0": "没有符合您搜索条件的项目。",
+	                "bfd8ce21c6": "所有项目",
+	                "a58a0cd100": "搜索项目...",
+	                "65a3dae41d": "没有项目"
+	              }
+	            }
+	          },
+	          "sheet": {
+	            "1189e9fe0a": "关闭"
+	          }
+	        }
+	      }
+	    }
+	  }
+	};
+	async function applyOrchestraLanguage(language) {
+	  const catalog = orchestraFrameCatalogs[language];
+	  if (catalog && !i18n.hasResourceBundle(language, "translation")) i18n.addResourceBundle(language, "translation", catalog, true, true);
+	  if (i18n.language !== language) await i18n.changeLanguage(language);
+	  document.documentElement.lang = language;
 	}
 	//#endregion
 	//#region node_modules/lucide-react/dist/esm/shared/src/utils/mergeClasses.js
@@ -50536,7 +50912,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 	}
 	/** The Orchestra page in an Orca plugin panel, acting on this Orca or one saved paired server. */
 	function OrchestraPluginFrame({ frame }) {
-		useTranslation();
+		const { i18n } = useTranslation();
+		const language = isOrchestraLanguage(i18n.language) ? i18n.language : readOrchestraLanguage();
+		const [sessionOnly, setSessionOnly] = (0, import_react.useState)(false);
 		const [targets, setTargets] = (0, import_react.useState)([LOCAL_ORCHESTRA_TARGET]);
 		const [selectedKey, setSelectedKey] = (0, import_react.useState)("local");
 		const [warning, setWarning] = (0, import_react.useState)(null);
@@ -50557,7 +50935,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				if (!alive) return;
 				const parsed = parseOrchestraTargets(output);
 				setTargets(parsed.targets);
-				setWarning(parsed.warning ? targetsWarningMessage(parsed.warning) : null);
+				setWarning(parsed.warning ?? null);
 				setSelectedKey((current) => parsed.targets.some((entry) => orchestraTargetKey(entry) === current) ? current : "local");
 			})();
 			return () => {
@@ -50596,6 +50974,32 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 								children: entry.kind === "local" ? translate("orchestra.pluginFrame.target.local", "This computer") : entry.name
 							}, orchestraTargetKey(entry))) })]
 						}),
+						(0, import_jsx_runtime.jsxs)("label", {
+						  className: "font-medium text-foreground",
+						  children: [
+						    translate("orchestra.pluginFrame.language", "Interface language"),
+						    " ",
+						    (0, import_jsx_runtime.jsxs)("select", {
+						      className: "rounded border border-border bg-background px-2 py-1 text-foreground",
+						      value: language,
+						      onChange: (event) => {
+						        const next = event.target.value;
+						        if (!isOrchestraLanguage(next)) return;
+						        setSessionOnly(!saveOrchestraLanguage(next));
+						        void applyOrchestraLanguage(next);
+						      },
+						      children: [
+						        (0, import_jsx_runtime.jsx)("option", { value: "ru", children: "Русский" }),
+						        (0, import_jsx_runtime.jsx)("option", { value: "en", children: "English" }),
+						        (0, import_jsx_runtime.jsx)("option", { value: "zh", children: "简体中文" })
+						      ]
+						    })
+						  ]
+						}),
+						sessionOnly && (0, import_jsx_runtime.jsx)("p", {
+						  role: "status",
+						  children: translate("orchestra.pluginFrame.languageStorage", "The language applies until this frame closes.")
+						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "min-w-0 flex-1 truncate",
 							children: translate("orchestra.pluginFrame.scope", "Writes are previewed and confirmed")
@@ -50605,7 +51009,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				warning && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 					role: "status",
 					className: "shrink-0 border-b border-border px-4 py-1.5 text-xs text-muted-foreground",
-					children: warning
+					children: targetsWarningMessage(warning)
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "min-h-0 flex-1 overflow-auto scrollbar-sleek",
@@ -50622,9 +51026,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		followOrcaFrameTheme();
 		frame?.on("theme", () => {
 			followOrcaFrameTheme();
-			followOrcaLocale(frame.locale);
 		});
-		followOrcaLocale(frame?.locale ?? navigator.language);
+		applyOrchestraLanguage(readOrchestraLanguage());
 		import_client.createRoot(root).render(frame ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(OrchestraPluginFrame, { frame }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 			className: "p-4 text-sm",
 			children: translate("orchestra.pluginFrame.noHost", "Open this panel from Orca.")

@@ -1,5 +1,7 @@
 # Development and release
 
+[Русский](DEVELOPMENT.ru.md)
+
 The published repository is the built release folder, not the Orca checkout. Its root holds
 `orca-plugin.json`, so **Add plugin → From a Git URL** installs it directly.
 

@@ -1,85 +1,59 @@
-> **Fork** [chizhikovnikita/orca-orchestra](https://github.com/chizhikovnikita/orca-orchestra), derived from [JonesZeng/orca-orchestra](https://github.com/JonesZeng/orca-orchestra). For a reviewed revision, follow the [installation and verification guide](docs/security/SECURE_INSTALLATION.md). Replace `<reviewed-40-hex-commit>` with the full approved SHA.
-> [Security audit and remaining risks](docs/security/ORCA_PLUGINS_SECURITY_AUDIT.md) · [SBOM](docs/security/sbom/bom.cdx.json)
+**Русский | [English](README.en.md) | [简体中文](README.zh-CN.md)**
 
-# Orchestra for Orca
+> **Форк** [chizhikovnikita/orca-orchestra](https://github.com/chizhikovnikita/orca-orchestra) на основе [JonesZeng/orca-orchestra](https://github.com/JonesZeng/orca-orchestra). Используйте [проверенную установку](docs/security/SECURE_INSTALLATION.md) и указывайте полный SHA одобренной ревизии.
+> [Аудит и остаточные риски](docs/security/ORCA_PLUGINS_SECURITY_AUDIT.md) · [Состав поставки (SBOM)](docs/security/sbom/bom.cdx.json)
 
-**See and steer every Orca orchestration run — from one quiet panel.**
+# Orchestra для Orca
 
-[![Version](https://img.shields.io/badge/version-0.2.2-59636e?style=flat-square)](https://github.com/chizhikovnikita/orca-orchestra)
-[![License](https://img.shields.io/badge/license-MIT-59636e?style=flat-square)](LICENSE)
-[![Orca](https://img.shields.io/badge/Orca-%E2%89%A5%201.4.246-59636e?style=flat-square)](https://github.com/stablyai/orca)
+Orchestra показывает граф зависимостей задач, исполнителей и узлы выполнения, контрольные точки принятия решений и вывод агентов. Изменения проходят предпросмотр с точной целью, подтверждение и проверку квитанции.
 
-![Orchestra: a live orchestration DAG in a framed panel](assets/cover.png)
+![Панель Orchestra с графом задач](assets/cover.png)
 
-Orchestra puts the whole collaboration in one place: the task graph, every run and task, the
-agent and host behind each dispatch, pending decisions, and worker output. Writes never happen
-behind your back — each one is previewed with its exact target, confirmed by you, and leaves a
-receipt.
+## Установка
 
-## Install
+Требуется настольная Orca 1.4.246 или новее. Используйте изолированную среду и сверяйте выбранную ревизию по [инструкции проверки](docs/security/SECURE_INSTALLATION.md).
 
-**Requires Orca desktop 1.4.246 or newer.**
+1. Откройте **Настройки → Плагины → Добавить плагин → Из Git URL**.
+2. Укажите `https://github.com/chizhikovnikita/orca-orchestra.git#<reviewed-40-hex-commit>` с проверенным SHA либо выберите проверенную локальную копию.
+3. Проверьте идентификатор `chizhikovnikita.orchestra` и условия доступа `trusted-worker`. После подтверждения откройте Orchestra в правой панели.
 
-1. Open **Settings → Plugins** and turn plugins on if they are off.
-2. Choose **Add plugin → From a Git URL…** and enter
-   `https://github.com/chizhikovnikita/orca-orchestra.git#<reviewed-40-hex-commit>`.
-3. Review the **trusted-worker** access, approve it, then open **Orchestra** in the right sidebar.
+## Язык интерфейса
 
-Check that Orca identifies this copy as `chizhikovnikita.orchestra`. For offline installation, use a verified local copy of this fork.
+В верхней строке панели выберите **Язык интерфейса → Русский** или **English**. Также доступен упрощённый китайский. Настольная Orca сохраняет выбор в приватном хранилище фрейма. В браузерном фрейме без доступа к этому хранилищу текущий выбор действует до его закрытия.
 
-## What you get
+## Возможности
 
-- **Live DAG and board.** Tasks, dependencies, readiness and mixed states, refreshed every three
-  seconds.
-- **Runs, tasks, workers, decisions.** One panel for the coordinator's whole view.
-- **Previewed writes.** Create a run or task, dispatch a ready task, send an intervention, or
-  resolve a decision — every write shows its target and parameters first.
-- **Remote servers.** Switch the **Host** selector between this computer and any server you have
-  already saved in Orca.
-- **Native feel.** Follows Orca's light and dark themes, English and Simplified Chinese.
+- Просматривайте запуски, задачи, исполнителей, решения и их зависимости. При включённом наблюдении снимок обновляется каждые три секунды.
+- Создавайте запуски и задачи, назначайте готовые задачи агентам, отправляйте сообщения и принимайте решения через предпросмотр.
+- Просматривайте вывод исполнителя и проверяйте квитанцию по идентификатору запроса. При потере ответа проверьте состояние операции перед повтором.
+- Выбирайте **Узел** для работы с этим компьютером или с сервером, заранее сопряжённым в Orca.
 
-| Live DAG                                                                          | Preview before send                                                        |
-| --------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| ![The live task DAG in the light theme](assets/screenshots/01-live-dag-light.png) | ![A task preview with its exact target](assets/screenshots/04-preview.png) |
+| Граф зависимостей | Предпросмотр операции |
+|---|---|
+| ![Граф задач в светлой теме](assets/screenshots/01-live-dag-light.png) | ![Предпросмотр задачи с указанием цели](assets/screenshots/04-preview.png) |
 
-![The Host selector set to a saved remote server](assets/screenshots/03-remote-server.png)
+![Выбор ранее сохранённого сервера в меню узлов](assets/screenshots/03-remote-server.png)
 
-## Remote servers
+## Серверы и безопасность
 
-The **Host** selector lists the servers saved in Orca under **Settings → Remote Orca Servers**. Reads and
-confirmed writes go directly to the selected server over its saved end-to-end-encrypted pairing.
-Tunnel-backed servers work while Orca keeps their tunnel open.
+Список узлов берётся из настроек Orca. Данные и подтверждённые операции передаются по существующему защищённому соединению. Для соединения с туннелем он должен быть активен в Orca.
 
-## Security
+Обработчик плагина выполняется с правами текущего пользователя. Панель получает данные оркестрации, а ключи сопряжения остаются в обработчике. Сведения о разрешениях и модели угроз приведены в [документации безопасности](docs/SECURITY.ru.md).
 
-- Every write is previewed with its exact target and parameters, then confirmed. A lost reply
-  shows a request id; Orchestra never retries a write by itself.
-- **`trusted-worker` is full access.** The worker runs as a separate Node process with your user
-  permissions, outside Orca's sandbox. Install only from a source you trust.
-- The panel receives run data only — never pairing tokens, endpoints or host keys. The worker
-  connects only to servers already saved in Orca.
-- No telemetry and no external requests; the panel is one self-contained HTML file. Read the full
-  model in [docs/SECURITY.md](docs/SECURITY.md).
+## Устранение неполадок
 
-## Troubleshooting
+| Состояние | Действие |
+|---|---|
+| Orca не находит манифест | Выберите папку, в которой лежит `orca-plugin.json`. |
+| Панель ожидает подтверждения | Включите плагины, подтвердите доступ Orchestra и откройте панель заново. |
+| Список запусков пуст | Создайте запуск в Orca или переключите узел на **Этот компьютер**. |
+| Недоступен сопряжённый сервер | Откройте сервер в Orca, проверьте туннель и повторите чтение. |
+| Сервер не поддерживает Orchestra | Проверьте совместимость версии Orca на сервере. |
 
-| What you see                                    | Fix                                                                                                     |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| “No readable orca-plugin.json was found”        | Choose the folder that directly contains `orca-plugin.json` — the extracted zip's root, not its parent. |
-| The panel says to approve the plugin            | Turn on plugins, approve the `trusted-worker` review, enable Orchestra, then reopen the panel.          |
-| The run list is empty                           | Start an orchestration run in Orca, or switch **Host** back to **This computer**.                       |
-| A saved server is unreachable                   | Open that server in Orca once so its tunnel is running, then retry.                                     |
-| “This server does not support remote Orchestra” | Update Orca on that server to 1.4.246 or newer.                                                         |
+## Сборка и сопровождение
 
-## Build from source
+Порядок сборки из закреплённой ревизии описан в [руководстве разработчика](docs/DEVELOPMENT.ru.md) и [описании исходников](source/README.ru.md). Порядок обновления словарей приведён в [руководстве по локализации](docs/LOCALIZATION.md).
 
-The repository root is the release folder. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the
-build, the package contents, reproducibility, publishing and the release checklist.
-[`source/`](source/README.md) rebuilds both bundles, byte for byte, from the pinned Orca commit.
+## Лицензия
 
-## License
-
-MIT. Bundled third-party code and fonts are covered by
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-[中文说明](README.zh-CN.md)
+[MIT](LICENSE). Условия поставки стороннего кода и шрифтов приведены в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

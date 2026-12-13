@@ -18,6 +18,8 @@ import {
   parseOrchestraTargets,
   type OrchestraTarget
 } from './orchestra-plugin-targets'
+import { applyOrchestraLanguage } from './orchestra-plugin-frame-presentation'
+import { isOrchestraLanguage, readOrchestraLanguage, saveOrchestraLanguage } from './orchestra-plugin-language'
 import type { OrcaPanelFrame } from './orca-panel-frame'
 
 // Saved servers come from the worker's in-process read; no network is involved.
@@ -47,7 +49,9 @@ function targetsWarningMessage(warning: string): string | null {
 
 /** The Orchestra page in an Orca plugin panel, acting on this Orca or one saved paired server. */
 export function OrchestraPluginFrame({ frame }: { frame: OrcaPanelFrame }): React.JSX.Element {
-  useTranslation()
+  const { i18n } = useTranslation()
+  const language = isOrchestraLanguage(i18n.language) ? i18n.language : readOrchestraLanguage()
+  const [sessionOnly, setSessionOnly] = useState(false)
   const [targets, setTargets] = useState<OrchestraTarget[]>([LOCAL_ORCHESTRA_TARGET])
   const [selectedKey, setSelectedKey] = useState('local')
   const [warning, setWarning] = useState<string | null>(null)
@@ -76,7 +80,7 @@ export function OrchestraPluginFrame({ frame }: { frame: OrcaPanelFrame }): Reac
       }
       const parsed = parseOrchestraTargets(output)
       setTargets(parsed.targets)
-      setWarning(parsed.warning ? targetsWarningMessage(parsed.warning) : null)
+      setWarning(parsed.warning ?? null)
       setSelectedKey((current) =>
         parsed.targets.some((entry) => orchestraTargetKey(entry) === current) ? current : 'local'
       )
@@ -133,6 +137,28 @@ export function OrchestraPluginFrame({ frame }: { frame: OrcaPanelFrame }): Reac
               ))}
             </SelectContent>
           </Select>
+          <label className="font-medium text-foreground">
+            {translate('orchestra.pluginFrame.language', 'Interface language')}{' '}
+            <select
+              className="rounded border border-border bg-background px-2 py-1 text-foreground"
+              value={language}
+              onChange={(event) => {
+                const next = event.target.value
+                if (!isOrchestraLanguage(next)) return
+                setSessionOnly(!saveOrchestraLanguage(next))
+                void applyOrchestraLanguage(next)
+              }}
+            >
+              <option value="ru">Русский</option>
+              <option value="en">English</option>
+              <option value="zh">简体中文</option>
+            </select>
+          </label>
+          {sessionOnly && (
+            <p role="status">
+              {translate('orchestra.pluginFrame.languageStorage', 'The language applies until this frame closes.')}
+            </p>
+          )}
           <span className="min-w-0 flex-1 truncate">
             {translate('orchestra.pluginFrame.scope', 'Writes are previewed and confirmed')}
           </span>
@@ -142,7 +168,7 @@ export function OrchestraPluginFrame({ frame }: { frame: OrcaPanelFrame }): Reac
             role="status"
             className="shrink-0 border-b border-border px-4 py-1.5 text-xs text-muted-foreground"
           >
-            {warning}
+            {targetsWarningMessage(warning)}
           </p>
         )}
         <div className="min-h-0 flex-1 overflow-auto scrollbar-sleek">

@@ -1,5 +1,7 @@
 # Security model
 
+[Русский](SECURITY.ru.md)
+
 Orchestra is a `trusted-worker` plugin: it can do anything your user can do. This document states
 what it actually does, so you can decide whether to approve it.
 

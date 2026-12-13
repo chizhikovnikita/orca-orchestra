@@ -96,7 +96,7 @@ cp -R "$HERE/overlay/." "$CLONE/"
 # root is that template: its generated bundles are replaced by the build.
 TEMPLATE="$CLONE/examples/plugins/orchestra"
 mkdir -p "$TEMPLATE"
-for entry in orca-plugin.json README.md README.zh-CN.md LICENSE THIRD_PARTY_NOTICES.md \
+for entry in orca-plugin.json README.md README.en.md README.zh-CN.md LICENSE THIRD_PARTY_NOTICES.md \
   assets docs worker; do
   if [ ! -e "$RELEASE/$entry" ]; then
     echo "missing shipped file: $RELEASE/$entry" >&2

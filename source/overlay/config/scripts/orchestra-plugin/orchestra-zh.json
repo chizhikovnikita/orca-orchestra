@@ -296,7 +296,9 @@
       "noHost": "请在 Orca 中打开此面板。",
       "updateOrca": "此 Orca 无法运行 Orchestra 插件的 worker，请升级到 Orca 1.4.246 或更高版本。",
       "approve": "请在 设置 → 插件 中批准 Orchestra 插件，然后重新打开此面板。",
-      "paced": "Orca 正在限制此面板的读取频率，已保留上次快照。"
+      "paced": "Orca 正在限制此面板的读取频率，已保留上次快照。",
+      "language": "界面语言",
+      "languageStorage": "此设置在关闭面板前有效。"
     }
   },
   "auto": {

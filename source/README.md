@@ -1,5 +1,7 @@
 # Reproducible build
 
+[Русский](README.ru.md)
+
 `panel.html` and `worker/orchestra-remote.cjs` are bundled from
 [Orca](https://github.com/stablyai/orca) at the commit pinned in [UPSTREAM](UPSTREAM), plus the
 files in [overlay/](overlay/). The overlay holds only the plugin's own sources (at their Orca
